@@ -19,12 +19,12 @@ on:
           - windows-only
           - android-only
       publish_release:
-        description: "是否将产物自动发布为 GitHub Release（仅手动触发时有效）"
+        description: "是否将产物自动发布为 GitHub Release（默认开启，也可取消勾选仅保留 Artifacts）"
         required: false
-        default: false
+        default: true
         type: boolean
       release_tag:
-        description: "Release 标签名称（例 v1.0.0，勾选发布时必填）"
+        description: "Release 标签名称（例 v1.0.0，勾选发布时生效）"
         required: false
         default: "v1.0.0"
         type: string
@@ -136,10 +136,11 @@ jobs:
       always() &&
       (
         startsWith(github.ref, 'refs/tags/v') ||
-        (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        (github.event_name == 'workflow_dispatch' && (inputs.publish_release == true || inputs.publish_release == 'true'))
       ) &&
-      (needs.build-windows-exe.result == 'success' || needs.build-windows-exe.result == 'skipped') &&
-      (needs.build-android-apk.result == 'success' || needs.build-android-apk.result == 'skipped')
+      (needs.build-windows-exe.result == 'success' || needs.build-android-apk.result == 'success') &&
+      needs.build-windows-exe.result != 'failure' &&
+      needs.build-android-apk.result != 'failure'
     runs-on: ubuntu-latest
     steps:
       - name: 汇聚所有已编译安装包
@@ -151,16 +152,19 @@ jobs:
       - name: 创建或更新 GitHub Release 并上传附件
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             TAG_NAME="${{ inputs.release_tag }}"
           fi
+          TAG_NAME="${TAG_NAME:-v1.0.0}"
           ls -lh release-bundle/
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" release-bundle/* --clobber
           else
             gh release create "$TAG_NAME" release-bundle/* \
+              --target "${{ github.sha }}" \
               --title "药研智库 客户端发布包 $TAG_NAME" \
               --notes "包含 Windows PC 便携版 (Portable .exe)、标准安装版 (Setup .exe) 与 Android 手机端安装包 (.apk)，内置 25,998 份全库文献索引及 7 套 Three.js 制药三维仿真。"
           fi

@@ -489,8 +489,8 @@ sudo certbot --nginx -d 你的域名.com
 1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)」**。
 2. 点击右侧 **`Run workflow`** 按钮：
    - **`build_target`**：选 `all`（同时编 Windows + Android），也可单选 `windows-only` 或 `android-only`；
-   - **`publish_release`**（可选）：若勾选 `true` 并填写 `release_tag`（如 `v1.0.0`），编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页。
-3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后，点进本次任务详情页最底部的 **Artifacts** 区域即可下载压缩包：
+   - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页（也可手动取消勾选，此时 `publish-release` 会显示跳过，安装包依然会保留在本次任务的 Artifacts 里）。
+3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后，既可直接去仓库右侧 **Releases** 下载，也可点进本次任务左侧的 **Summary** 页面最底部 **Artifacts** 区域下载压缩包：
    - **`windows-pc-executables`**：解压后即得便携版与安装版两个 `.exe`；
    - **`android-apk`**：解压后即得 `.apk`。
 > **进阶快捷触发**：平时只要在本地给 Git 仓库打一个 `v` 开头的版本标签并推送（如 `git tag v1.0.1 && git push origin v1.0.1`），工作流也会全自动启动编译并发布到 GitHub Releases！
