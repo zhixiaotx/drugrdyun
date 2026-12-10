@@ -613,7 +613,7 @@ sudo certbot --nginx -d 你的域名.com
 **操作步骤**：
 1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建全平台客户端 (...)」**。
 2. 点击右侧 **`Run workflow`** 按钮：
-   - **`build_target`**：选 `all`（全平台编译），也可按需单选 `desktop-all`、`windows-only`、`macos-only`、`linux-only` 或 `android-only`；
+   - **`build_target`**：选 `all`（全平台编译，含 Mac 打包通常需排队等待约 3–8 分钟），若暂时不需要苹果端可选 **`fast-win-linux-apk`**（仅 2–3 分钟极速产出 Windows + Linux + Android），也可按需单选 `desktop-all`、`windows-only`、`macos-only`、`linux-only` 或 `android-only`；
    - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页；
    - **`release_tag`**：默认 **`auto`**（每次构建自动递增为 `v1.0.1`、`v1.0.2`、`v1.0.3`...）；若需指定版本（如 `v1.2.0`），直接改写输入框即可；
    - **`publish_package`**（默认已勾选）：同时自动基于根目录 `Dockerfile` 构建携带同版本号的全栈 Web 容器包并推送至仓库右侧 **Packages (`ghcr.io`)**。

@@ -10,12 +10,13 @@ on:
   workflow_dispatch:
     inputs:
       build_target:
-        description: "选择需要云编译的客户端平台"
+        description: "选择需要云编译的客户端平台（fast 模式跳过 Mac 排队加快构建）"
         required: true
         default: "all"
         type: choice
         options:
           - all
+          - fast-win-linux-apk
           - desktop-all
           - windows-only
           - macos-only
@@ -43,10 +44,11 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 前置任务：统一解析并递增本次构建版本号（Web / Windows / macOS / Linux / Android / Release / Package 共用）
+  # 前置任务：统一解析并递增本次构建版本号（全平台共用）
   # ---------------------------------------------------------------------------
   prepare-version:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       app_version: ${{ steps.ver.outputs.app_version }}
       release_tag: ${{ steps.ver.outputs.release_tag }}
@@ -73,9 +75,11 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       inputs.build_target == 'all' ||
+      inputs.build_target == 'fast-win-linux-apk' ||
       inputs.build_target == 'desktop-all' ||
       inputs.build_target == 'windows-only'
     runs-on: windows-latest
+    timeout-minutes: 25
     steps:
       - name: 拉取主仓库源码
         uses: actions/checkout@v7
@@ -122,6 +126,7 @@ jobs:
 
   # ---------------------------------------------------------------------------
   # 任务 2：苹果 macOS (.dmg & .zip，兼容 Apple Silicon M系列 arm64 与 Intel x64)
+  # 注：GitHub macos-latest 公共节点通常需要排队 3~8 分钟，属于正常调度等待
   # ---------------------------------------------------------------------------
   build-macos-app:
     needs: [prepare-version]
@@ -131,6 +136,7 @@ jobs:
       inputs.build_target == 'desktop-all' ||
       inputs.build_target == 'macos-only'
     runs-on: macos-latest
+    timeout-minutes: 30
     steps:
       - name: 拉取主仓库源码
         uses: actions/checkout@v7
@@ -183,9 +189,11 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       inputs.build_target == 'all' ||
+      inputs.build_target == 'fast-win-linux-apk' ||
       inputs.build_target == 'desktop-all' ||
       inputs.build_target == 'linux-only'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 拉取主仓库源码
         uses: actions/checkout@v7
@@ -243,8 +251,10 @@ jobs:
     if: >-
       github.event_name == 'push' ||
       inputs.build_target == 'all' ||
+      inputs.build_target == 'fast-win-linux-apk' ||
       inputs.build_target == 'android-only'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - name: 拉取主仓库源码
         uses: actions/checkout@v7
@@ -311,6 +321,7 @@ jobs:
       needs.build-linux-pkg.result != 'failure' &&
       needs.build-android-apk.result != 'failure'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: 汇聚所有已编译安装包
         uses: actions/download-artifact@v8
@@ -336,21 +347,19 @@ jobs:
           fi
 
   # ---------------------------------------------------------------------------
-  # 任务 6：自动打包全栈 Web 容器包并推送到 GitHub Packages (ghcr.io)
+  # 任务 6：并行打包全栈 Web 容器包并推送到 GitHub Packages (ghcr.io)
   # ---------------------------------------------------------------------------
   publish-package:
-    needs: [prepare-version, build-windows-exe, build-macos-app, build-linux-pkg, build-android-apk]
+    needs: [prepare-version]
     if: >-
       always() &&
+      needs.prepare-version.result == 'success' &&
       (
         startsWith(github.ref, 'refs/tags/v') ||
         (github.event_name == 'workflow_dispatch' && (inputs.publish_package == true || inputs.publish_package == 'true'))
-      ) &&
-      needs.build-windows-exe.result != 'failure' &&
-      needs.build-macos-app.result != 'failure' &&
-      needs.build-linux-pkg.result != 'failure' &&
-      needs.build-android-apk.result != 'failure'
+      )
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: 拉取主仓库源码
         uses: actions/checkout@v7

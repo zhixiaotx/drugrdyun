@@ -84,7 +84,7 @@
       "artifactName": "YaoYanZhiKu-${version}-mac-${arch}.${ext}"
     },
     "dmg": {
-      "title": "药研智库 v${version} macOS 安装镜像"
+      "title": "YaoYanZhiKu-${version}"
     },
     "linux": {
       "icon": "assets/icon.png",
