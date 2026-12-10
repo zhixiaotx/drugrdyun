@@ -10,6 +10,7 @@ import { CalculatorsView } from './components/CalculatorsView';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { KnowledgeView } from './components/KnowledgeView';
+import { MobileTabBar } from './components/MobileTabBar';
 import { Navbar, type PageRoute } from './components/Navbar';
 import { PharmacopoeiaView } from './components/PharmacopoeiaView';
 import { ResourceLibraryView } from './components/ResourceLibraryView';
@@ -128,12 +129,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100">
-      <Navbar activeRoute={activeRoute} onNavigate={handleNavigate} />
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-16 md:pb-0">
+      <Navbar
+        activeRoute={activeRoute}
+        onNavigate={handleNavigate}
+        isAdminAuthenticated={Boolean(adminToken)}
+        darkMode={darkMode}
+        onToggleDark={() => setDarkMode((prev) => !prev)}
+      />
 
       <main className="flex-1">
         {loadError && (
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-8 pt-6">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
             <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-md flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">
               <span>服务连接提示：{loadError}</span>
               <button
@@ -148,13 +155,13 @@ export default function App() {
         )}
 
         {loading ? (
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-16 space-y-6">
-            <div className="h-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse" />
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-6">
+            <div className="h-56 sm:h-64 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl animate-pulse" />
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
               {[1, 2, 3, 4].map((k) => (
                 <div
                   key={k}
-                  className="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg animate-pulse"
+                  className="h-24 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl animate-pulse"
                 />
               ))}
             </div>
@@ -236,6 +243,8 @@ export default function App() {
         onToggleDark={() => setDarkMode((prev) => !prev)}
         onNavigate={handleNavigate}
       />
+
+      <MobileTabBar activeRoute={activeRoute} onNavigate={handleNavigate} />
     </div>
   );
 }

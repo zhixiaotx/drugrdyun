@@ -12,6 +12,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
     overflow-x: hidden;
   }
 
@@ -32,7 +33,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Prevent iOS Safari automatic zoom when focusing form inputs below 16px */
+  /* Prevent iOS / Android WebView automatic zoom when focusing form inputs below 16px */
   @media (max-width: 640px) {
     input,
     select,
@@ -40,6 +41,14 @@
       font-size: 16px !important;
     }
   }
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 .no-scrollbar::-webkit-scrollbar {

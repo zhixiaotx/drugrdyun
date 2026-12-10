@@ -70,13 +70,15 @@ const VALID_ARTICLE_CATEGORIES: ArticleCategory[] = [
 
 interface SessionPayload {
   role: 'admin';
+  username: string;
   exp: number;
   nonce: string;
 }
 
-function signAdminToken(): string {
+function signAdminToken(username: string): string {
   const payload: SessionPayload = {
     role: 'admin',
+    username,
     exp: Date.now() + 1000 * 60 * 60 * 12, // 12 hours
     nonce: crypto.randomBytes(12).toString('hex'),
   };
@@ -85,10 +87,10 @@ function signAdminToken(): string {
   return `${encoded}.${sig}`;
 }
 
-function verifyAdminToken(token: string | undefined): boolean {
-  if (!token || typeof token !== 'string') return false;
+function parseVerifiedAdminToken(token: string | undefined): SessionPayload | null {
+  if (!token || typeof token !== 'string') return null;
   const parts = token.split('.');
-  if (parts.length !== 2) return false;
+  if (parts.length !== 2) return null;
   const [encoded, sig] = parts;
   const expectedSig = crypto
     .createHmac('sha256', SESSION_SECRET)
@@ -97,14 +99,21 @@ function verifyAdminToken(token: string | undefined): boolean {
   const sigBuf = Buffer.from(sig);
   const expBuf = Buffer.from(expectedSig);
   if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
-    return false;
+    return null;
   }
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as SessionPayload;
-    return parsed.role === 'admin' && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+    if (parsed.role === 'admin' && typeof parsed.exp === 'number' && parsed.exp > Date.now()) {
+      return parsed;
+    }
+    return null;
   } catch {
-    return false;
+    return null;
   }
+}
+
+function verifyAdminToken(token: string | undefined): boolean {
+  return parseVerifiedAdminToken(token) !== null;
 }
 
 function getBearerToken(req: Request): string | undefined {
@@ -162,12 +171,13 @@ async function startServer() {
     const envPasscode = process.env.ADMIN_PASSCODE?.trim() ?? '';
     const hasEnvPasscode = envPasscode.length > 0;
     const hasSavedHash = Boolean(db.adminCredentialHash);
-    const authenticated = verifyAdminToken(getBearerToken(req));
+    const session = parseVerifiedAdminToken(getBearerToken(req));
     res.json({
       configured: hasEnvPasscode || hasSavedHash,
       needsBootstrap: !hasEnvPasscode && !hasSavedHash,
       envManaged: hasEnvPasscode,
-      authenticated,
+      authenticated: session !== null,
+      username: session?.username ?? null,
     });
   });
 
@@ -175,51 +185,68 @@ async function startServer() {
   app.post('/api/admin/auth/bootstrap', (req, res) => {
     const envPasscode = process.env.ADMIN_PASSCODE?.trim() ?? '';
     if (envPasscode.length > 0) {
-      res.status(403).json({ error: '管理员密码已通过环境变量配置，无法重复初始化。' });
+      res.status(403).json({ error: '管理员账号密码已通过环境变量配置，无法重复初始化。' });
       return;
     }
     const db = loadDatabase();
     if (db.adminCredentialHash) {
-      res.status(409).json({ error: '管理员密码已完成初始化，请直接登录。' });
+      res.status(409).json({ error: '管理员账号密码已完成初始化，请直接登录。' });
       return;
     }
+    const envDefaultUsername = process.env.ADMIN_USERNAME?.trim() ?? '';
+    const username = sanitizeText(req.body?.username, 64) || envDefaultUsername;
     const password = sanitizeText(req.body?.password, 128);
+    if (username.length < 2) {
+      res.status(400).json({ error: '管理员账号长度至少需要 2 个字符。' });
+      return;
+    }
     if (password.length < 6) {
       res.status(400).json({ error: '管理员密码长度至少需要 6 位字符。' });
       return;
     }
+    db.adminUsername = username;
     db.adminCredentialHash = hashPassword(password);
     saveDatabase(db);
-    const token = signAdminToken();
-    res.status(201).json({ token });
+    const token = signAdminToken(username);
+    res.status(201).json({ token, username });
   });
 
   // Admin login
   app.post('/api/admin/auth/login', (req, res) => {
+    const username = sanitizeText(req.body?.username, 64);
     const password = sanitizeText(req.body?.password, 128);
-    if (!password) {
-      res.status(400).json({ error: '请输入管理员密码。' });
+    if (!username || !password) {
+      res.status(400).json({ error: '请输入管理员账号与密码。' });
       return;
     }
     const envPasscode = process.env.ADMIN_PASSCODE?.trim() ?? '';
+    const envUsername = (process.env.ADMIN_USERNAME?.trim() || 'admin');
     const db = loadDatabase();
 
     let valid = false;
+    let verifiedUsername = username;
     if (envPasscode.length > 0) {
-      valid = timingSafeStringMatch(password, envPasscode);
+      valid =
+        timingSafeStringMatch(username, envUsername) &&
+        timingSafeStringMatch(password, envPasscode);
+      verifiedUsername = envUsername;
     } else if (db.adminCredentialHash) {
-      valid = verifyPassword(password, db.adminCredentialHash);
+      const savedUsername = db.adminUsername?.trim() || process.env.ADMIN_USERNAME?.trim() || 'admin';
+      valid =
+        timingSafeStringMatch(username, savedUsername) &&
+        verifyPassword(password, db.adminCredentialHash);
+      verifiedUsername = savedUsername;
     } else {
-      res.status(409).json({ error: '尚未设置管理员密码，请先完成首次初始化。' });
+      res.status(409).json({ error: '尚未设置管理员账号密码，请先完成首次初始化。' });
       return;
     }
 
     if (!valid) {
-      res.status(401).json({ error: '管理员密码不正确。' });
+      res.status(401).json({ error: '管理员账号或密码不正确。' });
       return;
     }
 
-    res.json({ token: signAdminToken() });
+    res.json({ token: signAdminToken(verifiedUsername), username: verifiedUsername });
   });
 
   // Monographs (Public read published; Admin reads all)

@@ -3,6 +3,11 @@ import {
   loadStaticStore,
   saveStaticStore,
 } from '../data/staticFallback';
+import {
+  computeCredentialDigest,
+  generateSaltHex,
+  timingSafeHexMatch,
+} from '../utils/cryptoHash';
 import type {
   Article,
   CalculationLog,
@@ -16,6 +21,101 @@ import type {
   ResourcesQueryResponse,
   ResourcesSummary,
 } from '../types/pharma';
+
+declare global {
+  interface Window {
+    desktopApp?: {
+      isDesktop?: boolean;
+      platform?: string;
+      arch?: string;
+    };
+  }
+}
+
+export interface AdminAuthStatusResponse {
+  configured: boolean;
+  needsBootstrap: boolean;
+  envManaged: boolean;
+  authenticated: boolean;
+  username: string | null;
+  staticOnly?: boolean;
+  authChannel?: 'server' | 'desktop-env' | 'desktop-local' | 'build-env' | 'mobile-local';
+}
+
+const STATIC_AUTH_STORAGE_KEY = 'pharma_static_admin_verifier_v1';
+const staticMemorySessions = new Map<string, { username: string; exp: number }>();
+
+interface StoredLocalVerifier {
+  username: string;
+  salt: string;
+  digest: string;
+}
+
+function getBuildEnvVerifier(): { configured: boolean; salt: string; digest: string } {
+  try {
+    if (
+      typeof __STATIC_ADMIN_VERIFIER__ !== 'undefined' &&
+      __STATIC_ADMIN_VERIFIER__?.configured &&
+      __STATIC_ADMIN_VERIFIER__.salt &&
+      __STATIC_ADMIN_VERIFIER__.digest
+    ) {
+      return __STATIC_ADMIN_VERIFIER__;
+    }
+  } catch {
+    // ignore in non-vite environments
+  }
+  return { configured: false, salt: '', digest: '' };
+}
+
+function loadLocalStaticVerifier(): StoredLocalVerifier | null {
+  try {
+    const raw = localStorage.getItem(STATIC_AUTH_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredLocalVerifier>;
+    if (
+      typeof parsed.username === 'string' &&
+      typeof parsed.salt === 'string' &&
+      typeof parsed.digest === 'string'
+    ) {
+      return { username: parsed.username, salt: parsed.salt, digest: parsed.digest };
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return null;
+}
+
+function saveLocalStaticVerifier(v: StoredLocalVerifier): void {
+  try {
+    localStorage.setItem(STATIC_AUTH_STORAGE_KEY, JSON.stringify(v));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function issueStaticSession(username: string): string {
+  const token = `local_${generateSaltHex(24)}`;
+  staticMemorySessions.set(token, {
+    username,
+    exp: Date.now() + 1000 * 60 * 60 * 12,
+  });
+  return token;
+}
+
+function verifyStaticSession(token: string | null): { username: string } | null {
+  if (!token) return null;
+  const sess = staticMemorySessions.get(token);
+  if (!sess) return null;
+  if (sess.exp <= Date.now()) {
+    staticMemorySessions.delete(token);
+    return null;
+  }
+  return { username: sess.username };
+}
+
+function isDesktopEnv(): boolean {
+  return typeof window !== 'undefined' && Boolean(window.desktopApp?.isDesktop);
+}
 
 let isStaticMode = false;
 let staticResourcesCache: ResourceItem[] | null = null;
@@ -490,47 +590,214 @@ export const pharmaApi = {
     });
   },
 
-  getAdminAuthStatus: async (
-    token: string | null,
-  ): Promise<{
-    configured: boolean;
-    needsBootstrap: boolean;
-    envManaged: boolean;
-    authenticated: boolean;
-    staticOnly?: boolean;
-  }> => {
+  getAdminAuthStatus: async (token: string | null): Promise<AdminAuthStatusResponse> => {
+    const buildVerifier = getBuildEnvVerifier();
+
+    if (isDesktopEnv()) {
+      isStaticMode = true;
+      try {
+        const dt = await requestJson<{
+          desktopRuntime: boolean;
+          envManaged: boolean;
+          hasSavedAuth: boolean;
+          authenticated: boolean;
+          username: string | null;
+        }>('/api/desktop-auth/status', {
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+        });
+
+        if (dt.envManaged) {
+          return {
+            configured: true,
+            needsBootstrap: false,
+            envManaged: true,
+            authenticated: dt.authenticated,
+            username: dt.username,
+            staticOnly: true,
+            authChannel: 'desktop-env',
+          };
+        }
+        if (buildVerifier.configured) {
+          const mem = verifyStaticSession(token);
+          return {
+            configured: true,
+            needsBootstrap: false,
+            envManaged: true,
+            authenticated: mem !== null,
+            username: mem?.username ?? null,
+            staticOnly: true,
+            authChannel: 'build-env',
+          };
+        }
+        return {
+          configured: dt.hasSavedAuth,
+          needsBootstrap: !dt.hasSavedAuth,
+          envManaged: false,
+          authenticated: dt.authenticated,
+          username: dt.username,
+          staticOnly: true,
+          authChannel: 'desktop-local',
+        };
+      } catch {
+        // fallback to build-env / local verifier if desktop IPC HTTP unavailable
+      }
+    }
+
     try {
-      return await requestJson('/api/admin/auth/status', {
+      const serverStatus = await requestJson<AdminAuthStatusResponse>('/api/admin/auth/status', {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       });
+      isStaticMode = false;
+      return { ...serverStatus, authChannel: 'server' };
     } catch (err) {
       if (err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError')) {
         isStaticMode = true;
+        const mem = verifyStaticSession(token);
+        if (buildVerifier.configured) {
+          return {
+            configured: true,
+            needsBootstrap: false,
+            envManaged: true,
+            authenticated: mem !== null,
+            username: mem?.username ?? null,
+            staticOnly: true,
+            authChannel: 'build-env',
+          };
+        }
+        const localSaved = loadLocalStaticVerifier();
         return {
-          configured: true,
-          needsBootstrap: false,
+          configured: localSaved !== null,
+          needsBootstrap: localSaved === null,
           envManaged: false,
-          authenticated: token === 'static-local-preview',
+          authenticated: mem !== null,
+          username: mem?.username ?? null,
           staticOnly: true,
+          authChannel: 'mobile-local',
         };
       }
       throw err;
     }
   },
 
-  bootstrapAdmin: (password: string): Promise<{ token: string }> =>
-    requestJson('/api/admin/auth/bootstrap', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    }),
+  bootstrapAdmin: async (
+    username: string,
+    password: string,
+  ): Promise<{ token: string; username: string }> => {
+    const cleanUser = username.trim();
+    const cleanPass = password.trim();
+    if (cleanUser.length < 2) throw new Error('管理员账号长度至少需要 2 个字符。');
+    if (cleanPass.length < 6) throw new Error('管理员密码长度至少需要 6 位字符。');
 
-  loginAdmin: (password: string): Promise<{ token: string }> =>
-    requestJson('/api/admin/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password }),
-    }),
+    if (isDesktopEnv()) {
+      const res = await requestJson<{ token: string; username: string }>(
+        '/api/desktop-auth/bootstrap',
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanUser, password: cleanPass }),
+        },
+      );
+      return res;
+    }
+
+    if (!isStaticMode) {
+      try {
+        return await requestJson('/api/admin/auth/bootstrap', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanUser, password: cleanPass }),
+        });
+      } catch (err) {
+        if (!(err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError'))) {
+          throw err;
+        }
+        isStaticMode = true;
+      }
+    }
+
+    const buildVerifier = getBuildEnvVerifier();
+    if (buildVerifier.configured) {
+      throw new Error('已通过环境变量配置管理员账号密码，请直接登录。');
+    }
+    if (loadLocalStaticVerifier()) {
+      throw new Error('本地管理员账号已初始化，请直接登录。');
+    }
+    const salt = generateSaltHex(16);
+    const digest = computeCredentialDigest(salt, cleanUser, cleanPass);
+    saveLocalStaticVerifier({ username: cleanUser, salt, digest });
+    const token = issueStaticSession(cleanUser);
+    return { token, username: cleanUser };
+  },
+
+  loginAdmin: async (
+    username: string,
+    password: string,
+  ): Promise<{ token: string; username: string }> => {
+    const cleanUser = username.trim();
+    const cleanPass = password.trim();
+    if (!cleanUser || !cleanPass) {
+      throw new Error('请输入管理员账号与密码。');
+    }
+
+    const buildVerifier = getBuildEnvVerifier();
+
+    if (isDesktopEnv()) {
+      const dtStatus = await requestJson<{ envManaged: boolean; hasSavedAuth: boolean }>(
+        '/api/desktop-auth/status',
+      );
+      if (dtStatus.envManaged || (!buildVerifier.configured && dtStatus.hasSavedAuth)) {
+        return requestJson('/api/desktop-auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanUser, password: cleanPass }),
+        });
+      }
+      if (buildVerifier.configured) {
+        const candidate = computeCredentialDigest(buildVerifier.salt, cleanUser, cleanPass);
+        if (!timingSafeHexMatch(candidate, buildVerifier.digest)) {
+          throw new Error('管理员账号或密码不正确。');
+        }
+        return { token: issueStaticSession(cleanUser), username: cleanUser };
+      }
+      throw new Error('请先设置桌面端管理员账号与密码。');
+    }
+
+    if (!isStaticMode) {
+      try {
+        return await requestJson('/api/admin/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: cleanUser, password: cleanPass }),
+        });
+      } catch (err) {
+        if (!(err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError'))) {
+          throw err;
+        }
+        isStaticMode = true;
+      }
+    }
+
+    if (buildVerifier.configured) {
+      const candidate = computeCredentialDigest(buildVerifier.salt, cleanUser, cleanPass);
+      if (!timingSafeHexMatch(candidate, buildVerifier.digest)) {
+        throw new Error('管理员账号或密码不正确。');
+      }
+      return { token: issueStaticSession(cleanUser), username: cleanUser };
+    }
+
+    const localSaved = loadLocalStaticVerifier();
+    if (!localSaved) {
+      throw new Error('尚未设置管理员账号与密码，请先完成首次初始化。');
+    }
+    const candidate = computeCredentialDigest(localSaved.salt, cleanUser, cleanPass);
+    if (
+      cleanUser !== localSaved.username ||
+      !timingSafeHexMatch(candidate, localSaved.digest)
+    ) {
+      throw new Error('管理员账号或密码不正确。');
+    }
+    return { token: issueStaticSession(localSaved.username), username: localSaved.username };
+  },
 
   exportDatabase: async (token: string): Promise<Record<string, unknown>> => {
     if (isStaticMode) {

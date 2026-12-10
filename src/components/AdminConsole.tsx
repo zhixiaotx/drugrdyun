@@ -5,17 +5,21 @@ import {
   Database,
   Download,
   Edit3,
+  Eye,
+  EyeOff,
   FolderOpen,
   Inbox,
   KeyRound,
+  Lock,
   LogOut,
   Plus,
   Search,
   ShieldCheck,
   Trash2,
+  User,
 } from 'lucide-react';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { pharmaApi } from '../services/api';
+import { pharmaApi, type AdminAuthStatusResponse } from '../services/api';
 import type {
   Article,
   ArticleCategory,
@@ -65,15 +69,11 @@ export function AdminConsole({
   onSetAdminToken,
   onDataChanged,
 }: AdminConsoleProps) {
-  const [authStatus, setAuthStatus] = useState<{
-    configured: boolean;
-    needsBootstrap: boolean;
-    envManaged: boolean;
-    authenticated: boolean;
-    staticOnly?: boolean;
-  } | null>(null);
+  const [authStatus, setAuthStatus] = useState<AdminAuthStatusResponse | null>(null);
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -180,17 +180,23 @@ export function AdminConsole({
   const handleBootstrap = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    if (password.length < 6) {
-      setAuthError('密码长度至少需要 6 位字符。');
+    const cleanUser = username.trim();
+    const cleanPass = password.trim();
+    if (cleanUser.length < 2) {
+      setAuthError('管理员账号长度至少需要 2 个字符。');
       return;
     }
-    if (password !== confirmPassword) {
+    if (cleanPass.length < 6) {
+      setAuthError('管理员密码长度至少需要 6 位字符。');
+      return;
+    }
+    if (cleanPass !== confirmPassword.trim()) {
       setAuthError('两次输入的密码不一致。');
       return;
     }
     setAuthLoading(true);
     try {
-      const res = await pharmaApi.bootstrapAdmin(password);
+      const res = await pharmaApi.bootstrapAdmin(cleanUser, cleanPass);
       onSetAdminToken(res.token);
       setPassword('');
       setConfirmPassword('');
@@ -205,9 +211,15 @@ export function AdminConsole({
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();
     setAuthError(null);
+    const cleanUser = username.trim();
+    const cleanPass = password.trim();
+    if (!cleanUser || !cleanPass) {
+      setAuthError('请输入管理员账号与密码。');
+      return;
+    }
     setAuthLoading(true);
     try {
-      const res = await pharmaApi.loginAdmin(password);
+      const res = await pharmaApi.loginAdmin(cleanUser, cleanPass);
       onSetAdminToken(res.token);
       setPassword('');
       await checkAuthStatus();
@@ -378,102 +390,129 @@ export function AdminConsole({
     }
   };
 
-  // Unauthenticated view (First-run Bootstrap, Login, or Static Mode Preview)
+  // Unauthenticated view (First-run Bootstrap or Login across Web, Desktop .exe & Android .apk)
   if (!adminToken) {
-    if (authStatus?.staticOnly) {
-      return (
-        <div className="max-w-lg mx-auto px-4 py-14">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 space-y-5">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-400">
-                <ShieldCheck className="w-4 h-4" />
-                <span>纯静态托管模式（GitHub Pages / Cloudflare / Vercel / Netlify）</span>
-              </div>
-              <h1 className="text-xl font-bold text-slate-950 dark:text-white">
-                进入本地浏览器后台管理预览
-              </h1>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                当前站点运行在纯静态托管环境（未连接 Node.js 后端服务）。您可以在本地浏览器沙盒中完整体验后台增删改查及导出备份功能，修改将保存在当前浏览器的 localStorage 中；如需跨设备多人数据同步与密码鉴权，请按 README.md 指引部署独立服务器全栈版。
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => onSetAdminToken('static-local-preview')}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold rounded-md transition-colors cursor-pointer"
-            >
-              <KeyRound className="w-4 h-4" />
-              进入本地管理后台预览
-            </button>
-          </div>
-        </div>
-      );
-    }
-
     const needsBootstrap = authStatus?.needsBootstrap ?? false;
+    const channelLabel =
+      authStatus?.authChannel === 'desktop-env'
+        ? 'Windows 桌面端环境变量鉴权 (.env)'
+        : authStatus?.authChannel === 'desktop-local'
+          ? 'Windows 桌面端本地加密鉴权'
+          : authStatus?.authChannel === 'build-env'
+            ? '移动端 / 纯静态环境变量鉴权'
+            : authStatus?.authChannel === 'mobile-local'
+              ? '移动端 / 离线本地加密鉴权'
+              : 'Web 全栈服务端受控认证中心';
+
+    const channelDescription = needsBootstrap
+      ? '尚未检测到管理员账号与密码配置。请在下方完成首次管理员初始化（也可在 .env 或构建环境变量中预设 ADMIN_USERNAME 与 ADMIN_PASSCODE）。'
+      : authStatus?.envManaged
+        ? '当前运行环境已启用 ADMIN_USERNAME 与 ADMIN_PASSCODE 环境变量鉴权。请输入对应账号和密码登录管理控制台。'
+        : '请输入管理员账号与密码以管理药典专论、全库资源链接、SOP 文库、计算器限度及用户工单。';
+
     return (
-      <div className="max-w-md mx-auto px-4 py-16">
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 space-y-6">
-          <div className="space-y-2">
+      <div className="max-w-md mx-auto px-4 py-10 sm:py-16">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6 sm:p-8 space-y-6">
+          <div className="space-y-2.5">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-blue-700 dark:text-blue-400">
-              <ShieldCheck className="w-4 h-4" />
-              <span>服务端受控认证中心</span>
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>{channelLabel}</span>
             </div>
-            <h1 className="text-xl font-bold text-slate-950 dark:text-white">
-              {needsBootstrap ? '首次启用：初始化管理员密码' : '后台管理系统登录'}
+            <h1 className="text-xl font-bold tracking-tight text-slate-950 dark:text-white">
+              {needsBootstrap ? '首次启用：设置管理员账号与密码' : '管理后台安全登录'}
             </h1>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              {needsBootstrap
-                ? '检测到系统尚未配置管理员凭据。请设置一个至少 6 位的管理员密码（经服务端 scrypt 加盐哈希存储，设置完成后将自动锁定初始化入口）。'
-                : '请输入管理员密码以管理药典专论数据库、GMP SOP 文库、计算器阈值及用户工单。'}
+              {channelDescription}
             </p>
           </div>
 
           {authError && (
-            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded text-xs text-rose-700 dark:text-rose-300">
+            <div className="p-3 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-lg text-xs text-rose-700 dark:text-rose-300">
               {authError}
             </div>
           )}
 
           <form onSubmit={needsBootstrap ? handleBootstrap : handleLogin} className="space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                {needsBootstrap ? '设置管理员账号（≥ 2 位字符）' : '管理员账号'}
+              </label>
+              <div className="relative">
+                <User className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  required
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="例如：admin"
+                  className="w-full pl-9 pr-3 py-2.5 min-h-[44px] text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 {needsBootstrap ? '设置管理员密码（≥ 6 位）' : '管理员密码'}
               </label>
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:border-blue-700"
-              />
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete={needsBootstrap ? 'new-password' : 'current-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full pl-9 pr-10 py-2.5 min-h-[44px] text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-700"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
 
             {needsBootstrap && (
               <div>
-                <label className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                   确认管理员密码
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="再次输入以确认"
-                  className="w-full px-3 py-2 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-md focus:outline-none focus:border-blue-700"
-                />
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="再次输入以确认"
+                    className="w-full pl-9 pr-3 py-2.5 min-h-[44px] text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg focus:outline-none focus:border-blue-700"
+                  />
+                </div>
               </div>
             )}
 
             <button
               type="submit"
               disabled={authLoading}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white text-sm font-semibold rounded-md transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-700 hover:bg-blue-800 active:scale-[0.99] disabled:opacity-60 text-white text-sm font-semibold rounded-lg transition-all cursor-pointer"
             >
               <KeyRound className="w-4 h-4" />
-              {authLoading ? '验证中...' : needsBootstrap ? '完成初始化并进入后台' : '安全登录后台'}
+              {authLoading ? '正在验证凭据...' : needsBootstrap ? '保存凭据并进入后台' : '登录管理后台'}
             </button>
           </form>
+
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1">
+            <div>
+              环境变量支持：支持通过 <code className="font-mono text-slate-700 dark:text-slate-300">ADMIN_USERNAME</code> 与{' '}
+              <code className="font-mono text-slate-700 dark:text-slate-300">ADMIN_PASSCODE</code> 统一管理 Web 端、Windows 桌面端及 Android APK 后台登录凭据。
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -500,16 +539,24 @@ export function AdminConsole({
   });
 
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-6">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-8 py-5 sm:py-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left Admin Sidebar (horizontal scrollable strip on mobile, vertical sidebar on lg+) */}
-        <aside className="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 sm:p-4 space-y-2">
-          <div className="hidden lg:block px-3 py-2 border-b border-slate-200 dark:border-slate-800 mb-2">
-            <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
-              后台管理系统
+        <aside className="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4 space-y-2">
+          <div className="flex items-center justify-between lg:block px-2 lg:px-3 py-1.5 lg:py-2 border-b border-slate-200 dark:border-slate-800 mb-2">
+            <div>
+              <div className="text-xs font-semibold text-blue-700 dark:text-blue-400">
+                后台管理系统
+              </div>
+              <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
+                内容与数据控制台
+              </div>
             </div>
-            <div className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-              内容与数据控制台
+            <div className="text-xs text-slate-500 dark:text-slate-400 lg:mt-1.5 flex items-center gap-1.5">
+              <User className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span className="font-mono font-medium text-slate-700 dark:text-slate-300">
+                {authStatus?.username || 'admin'}
+              </span>
             </div>
           </div>
 
@@ -556,7 +603,7 @@ export function AdminConsole({
             <button
               type="button"
               onClick={() => onSetAdminToken(null)}
-              className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-md hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              className="w-full min-h-[44px] lg:min-h-0 flex items-center gap-2.5 px-3 py-2 text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               退出后台会话
@@ -565,14 +612,14 @@ export function AdminConsole({
         </aside>
 
         {/* Right Main Admin Viewport */}
-        <main className="lg:col-span-9 space-y-6">
+        <main className="lg:col-span-9 space-y-5 sm:space-y-6">
           {adminNotice && (
-            <div className="flex items-center justify-between gap-4 px-4 py-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg text-xs text-blue-900 dark:text-blue-200">
+            <div className="flex items-center justify-between gap-4 px-4 py-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl text-xs text-blue-900 dark:text-blue-200">
               <span>{adminNotice}</span>
               <button
                 type="button"
                 onClick={() => setAdminNotice(null)}
-                className="font-semibold hover:underline cursor-pointer"
+                className="font-semibold hover:underline cursor-pointer shrink-0"
               >
                 关闭
               </button>
@@ -581,20 +628,20 @@ export function AdminConsole({
 
           {/* TAB 1: OVERVIEW */}
           {activeTab === 'overview' && (
-            <div className="space-y-6">
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-5 sm:space-y-6">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950 dark:text-white">
+                  <h2 className="text-base sm:text-lg font-bold text-slate-950 dark:text-white">
                     平台运行指标与数据库统计
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                    实时统计服务端持久化数据（data/pharma-db.json），支持全库快照导出
+                    当前登录管理员：<span className="font-mono font-semibold text-slate-700 dark:text-slate-300">{authStatus?.username || 'admin'}</span> · 支持全库 JSON 快照导出
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleExportJson}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold rounded-md hover:bg-blue-700 cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-0 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 text-xs font-semibold rounded-lg hover:bg-blue-700 cursor-pointer whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" />
                   导出全库 JSON 备份

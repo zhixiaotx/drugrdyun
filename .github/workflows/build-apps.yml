@@ -53,6 +53,9 @@ jobs:
 
       - name: 安装前端依赖并构建静态包 (dist/)
         shell: pwsh
+        env:
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || '' }}
         run: |
           if (Test-Path package-lock.json) {
             npm ci --no-audit --no-fund
@@ -105,6 +108,9 @@ jobs:
           java-version: "21"
 
       - name: 安装前端依赖并构建静态包 (dist/)
+        env:
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || '' }}
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund

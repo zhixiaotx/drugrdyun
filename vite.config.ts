@@ -1,14 +1,36 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import crypto from 'node:crypto';
+import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+dotenv.config();
+
+function buildStaticAdminVerifier(): {configured: boolean; salt: string; digest: string} {
+  const rawPasscode = (process.env.ADMIN_PASSCODE || process.env.VITE_ADMIN_PASSCODE || '').trim();
+  const rawUsername = (process.env.ADMIN_USERNAME || process.env.VITE_ADMIN_USERNAME || 'admin').trim();
+  if (!rawPasscode) {
+    return {configured: false, salt: '', digest: ''};
+  }
+  const salt = crypto.randomBytes(16).toString('hex');
+  const digest = crypto
+    .createHash('sha256')
+    .update(`${salt}:${rawUsername}:${rawPasscode}`)
+    .digest('hex');
+  return {configured: true, salt, digest};
+}
+
 export default defineConfig(() => {
   const disableHmr = process.env.DISABLE_HMR === 'true';
+  const staticAdminVerifier = buildStaticAdminVerifier();
 
   return {
     base: './',
+    define: {
+      __STATIC_ADMIN_VERIFIER__: JSON.stringify(staticAdminVerifier),
+    },
     plugins: [
       react(),
       tailwindcss(),

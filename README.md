@@ -10,18 +10,19 @@
 2. [技术架构与小白通俗解读](#2-技术架构与小白通俗解读)
 3. [项目文件结构与每个文件的作用详解](#3-项目文件结构与每个文件的作用详解)
 4. [本地运行与零基础快速上手](#4-本地运行与零基础快速上手)
-5. [非覆盖式日期增量数据更新指南（保留源文件）](#5-非覆盖式日期增量数据更新指南保留源文件)
-6. [相对路径构建与双模式运行原理](#6-相对路径构建与双模式运行原理)
-7. [多平台保姆级部署教程](#7-多平台保姆级部署教程)
-   - [7.1 GitHub Actions 自动工作流（先打包推 gh-pages 分支，再部署）](#71-github-actions-自动工作流先打包推-gh-pages-分支再部署)
-   - [7.2 Cloudflare Pages 部署](#72-cloudflare-pages-部署)
-   - [7.3 Vercel 部署](#73-vercel-部署)
-   - [7.4 Netlify 部署](#74-netlify-部署)
-   - [7.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#75-独立云服务器--vps-全栈部署推荐生产环境)
-   - [7.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#76-传统虚拟主机部署宝塔面板--cpanel--ftp)
-   - [7.7 Windows PC 桌面端（便携版 / 安装版 .exe）与 Android 手机端（.apk）打包教程](#77-windows-pc-桌面端便携版--安装版-exe与-android-手机端apk打包教程)
-8. [移动端与多设备适配特性](#8-移动端与多设备适配特性)
-9. [编程与部署常见踩坑与排错指南](#9-编程与部署常见踩坑与排错指南)
+5. [环境变量配置保姆级教程（Web / PC `.exe` / 手机 `.apk` 全平台）](#5-环境变量配置保姆级教程web--pc-exe--手机-apk-全平台)
+6. [非覆盖式日期增量数据更新指南（保留源文件）](#6-非覆盖式日期增量数据更新指南保留源文件)
+7. [相对路径构建与双模式运行原理](#7-相对路径构建与双模式运行原理)
+8. [多平台保姆级部署教程](#8-多平台保姆级部署教程)
+   - [8.1 GitHub Actions 自动工作流（先打包推 gh-pages 分支，再部署）](#81-github-actions-自动工作流先打包推-gh-pages-分支再部署)
+   - [8.2 Cloudflare Pages 部署](#82-cloudflare-pages-部署)
+   - [8.3 Vercel 部署](#83-vercel-部署)
+   - [8.4 Netlify 部署](#84-netlify-部署)
+   - [8.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#85-独立云服务器--vps-全栈部署推荐生产环境)
+   - [8.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#86-传统虚拟主机部署宝塔面板--cpanel--ftp)
+   - [8.7 Windows PC 桌面端（便携版 / 安装版 .exe）与 Android 手机端（.apk）打包教程](#87-windows-pc-桌面端便携版--安装版-exe与-android-手机端apk打包教程)
+9. [移动端（APK）与桌面端适配特性](#9-移动端apk与桌面端适配特性)
+10. [编程与部署常见踩坑与排错指南](#10-编程与部署常见踩坑与排错指南)
 
 ---
 
@@ -34,7 +35,7 @@
 | **互动式学习 · 制药三维仿真（7 套 3D 设备）** | 基于 **Three.js + WebGL** 纯代码构建的 7 台核心制药与分析仪器三维实验室：**ZP17 旋转式压片机**、**手工胶囊充填机**、**高效液相色谱虚拟实验室（HPLC）**、**药物溶出度试验仪（USP I/II）**、**紫外-可见分光光度计（UV-Vis）**、**恒温数显磁力搅拌器**、**实验室高速离心机**；支持 **360° 自由旋转、点击部件高亮聚焦解剖、结构爆炸分解视图、实时调参联动计算（停留时间/保留时间/吸光度/RCF/溶出曲线）、SOP 分步演练** 与 **GMP 常见故障排查矩阵**。 | 制药工程教学、新员工仪器实操培训、机械与分析原理演示 |
 | **16 项制药工程与质控计算器** | **生产工艺（4）**：原料药批次投料折算、多组分辅料配比表、压片停留时间（Dwell Time）、收率与物料平衡。<br>**设备产能（5）**：混合机装料容积、胶囊充填机产能、旋转压片机产能、圆柱+锥形料斗容积、搅拌桨叶尖线速度（Tip Speed）。<br>**制剂处方（4）**：微丸胶囊装量与囊号匹配、颗粒胶囊净装量与总重、粉末空心胶囊号估算（000#–5#）、干混悬剂 API 投料。<br>**质控稳定性（3）**：有效期与剩余效期占比、片剂表观密度/体积、片剂脆碎度（USP &lt;1216&gt; 自动合格判定）。支持 **存证日志** 与 **报告打印**。 | 工艺放大、车间排产、片重/装量核算、QC 判定 |
 | **GMP / SOP 技术知识库** | 覆盖 QA（BMR/CAPA/QMS/APR）、QC（天平/溶出仪/UV校准）、微生物（USP &lt;61&gt;/&lt;62&gt;/&lt;71&gt;/&lt;85&gt;/&lt;51&gt;）、验证管理（VMP/HVAC/清洁验证 PDE/CSV GAMP5）、色谱分析（HPLC/C18维护/ALCOA+）、生产洁净与法规指南（ICH Q12/OEB 分级）。 | SOP 模板查阅、员工 GMP 培训、合规审计准备 |
-| **后台管理系统** | 服务端 `scrypt` 加密鉴权（支持首次页面初始化密码）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
+| **管理后台** | 统一 **账号 + 密码** 鉴权体系（支持 **`ADMIN_USERNAME` + `ADMIN_PASSCODE` 环境变量** 在 **Web 服务端 / 纯静态托管 / Windows `.exe` / Android `.apk`** 四端统一配置，未配环境变量时支持首次安全初始化）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
 | **专论申请与反馈中心** | 免责声明、平台收录范围说明、在线提交新增药典品种或技术咨询工单至后台受理队列。 | 用户提交缺失品种或反馈意见 |
 | **桌面端与移动端离线安装包** | 基于 **Electron 35** 与 **Capacitor 7** 独立子工程构建：输出 **Windows 便携版（Portable `.exe`）**、**Windows 标准安装版（NSIS Setup `.exe`）** 与 **Android 安装包（`.apk`）**，均内置 25,998 份全库文献索引与 7 套 3D 制药仿真实验室，断网也能正常检索与演练。 | 内网车间离线电脑、无网实验室平板、手机端随身查阅 |
 
@@ -64,10 +65,10 @@
 .
 ├── .github/
 │   └── workflows/
-│       ├── build-apps.yml           # 客户端云打包工作流：零本地环境在 GitHub 云端一键编译 Windows 便携/安装版 .exe 与 Android .apk
+│       ├── build-apps.yml           # 客户端云打包工作流：零本地环境在 GitHub 云端一键编译 Windows 便携/安装版 .exe 与 Android .apk（支持注入后台凭据环境变量）
 │       └── deploy.yml               # GitHub Actions 网页工作流：月末(28–31日)00:00:00定时唤醒执行 scripts + 可手动启停 + 相对路径推 gh-pages 部署
 ├── data/                            # 【后端核心数据目录】永远保留历史日期快照，不覆盖源文件
-│   ├── pharma-db.json               # 服务端核心业务库（精编专论 / SOP 文章 / 计算器配置 / 审计日志 / 工单 / 管理员哈希）
+│   ├── pharma-db.json               # 服务端核心业务库（精编专论 / SOP 文章 / 计算器配置 / 审计日志 / 工单 / 管理员账号与 scrypt 哈希）
 │   ├── pharma-resources.json        # 已清洗脱敏的全站 25,998 条数字文献基准源文件（约 9.1 MB）
 │   └── resources-manifest.json      # （增量更新后自动生成）记录当前生效的带日期快照文件名与更新历史
 ├── desktop/                         # 【Windows PC 桌面端独立子工程】与网页端依赖完全隔离，防止污染 Cloudflare/Vercel 构建
@@ -77,7 +78,7 @@
 │   │   └── icon.png                 # 桌面端 512×512 PNG 应用图标
 │   ├── scripts/
 │   │   └── prepare-dist.mjs         # 打包前置脚本：将根目录构建好的 dist/ 同步拷贝到 desktop/app-dist/
-│   ├── main.cjs                     # Electron 主进程：内嵌 127.0.0.1 本地静态服务器（彻底规避 file:// 跨域）、开启 WebGL 3D 与中文菜单
+│   ├── main.cjs                     # Electron 主进程：内嵌 127.0.0.1 本地服务（含 `.env` 环境变量/local scrypt 后台鉴权 API）、开启 WebGL 3D 与中文菜单
 │   ├── package.json                 # Electron + electron-builder 配置：定义便携版 (Portable) 与向导安装版 (NSIS Setup) .exe 打包规则
 │   └── preload.cjs                  # Electron 预加载安全桥接脚本：通过 contextBridge 暴露受控桌面端能力标识
 ├── mobile/                          # 【Android 手机端独立子工程】基于 Capacitor 7，与网页端依赖完全隔离
@@ -106,21 +107,22 @@
 │   │   └── images/                  # 存放 4 张制药实验室与设备高清实景图（打包时自动复制到 dist/src/assets/images/）
 │   ├── components/
 │   │   ├── AboutContactView.tsx     # 「联系与关于」页面：平台介绍、合规免责声明、用户反馈/专论申请表单
-│   │   ├── AdminConsole.tsx         # 「管理后台」完整界面：登录/初始化、数据备份、精编专论/全库2.6万资源/SOP/计算器/工单管理
+│   │   ├── AdminConsole.tsx         # 「管理后台」完整界面：Web/桌面/手机三端统一账号密码鉴权、备份、精编专论/全库资源/SOP/计算器/工单管理
 │   │   ├── CalculatorsView.tsx      # 「计算工具」页面：包含全部 16 项制药与 QC 计算器的数学公式、输入界面及存证打印
 │   │   ├── DrivePreviewModal.tsx    # 公用在线 PDF 预览弹窗组件：供「药典检索」与「资源文库」共同调用（移动端 90dvh 自适应）
 │   │   ├── Footer.tsx               # 网站底部栏：版权说明、快捷导航、浅色/深色模式切换按钮
-│   │   ├── HomePage.tsx             # 「首页」：搜索横幅、4项核心数据栏、八大药典入口网格、三大模块展示与高频入口
+│   │   ├── HomePage.tsx             # 「首页」：搜索横幅、4项核心数据栏、2/4列响应式八大药典入口网格、三大模块展示
 │   │   ├── ImageWithFallback.tsx    # 图片安全加载组件：如果图片意外加载失败会自动显示优雅的占位卡片，防止出现裂图图标
 │   │   ├── KnowledgeView.tsx        # 「知识库」页面：按 QA/QC/微生物/验证/色谱等分类筛选、SOP 全文阅读、收藏与打印
-│   │   ├── Navbar.tsx               # 顶部导航栏：电脑端三区单行布局，平板/手机端自适应间距并折叠为抽屉菜单
+│   │   ├── MobileTabBar.tsx         # 移动端底部拇指导航栏（仅小屏/APK 显示：首页 / 药典 / 文库 / 3D仿真 / 计算，带安全区适配）
+│   │   ├── Navbar.tsx               # 顶部导航栏：电脑端三区单行布局与登录态按钮，手机端精简汉堡双列导航抽屉+日夜间切换
 │   │   ├── PharmacopoeiaView.tsx    # 「药典检索」页面：八大药典筛选 + 与全库 25,998 份原版 PDF 专著实时联动预览
 │   │   ├── ResourceLibraryView.tsx  # 「资源文库」页面：25,998 条文献检索、中文/CAS 号扩展映射及一键直达对应中文精编专论
 │   │   └── SimulationsView.tsx      # 「3D 仿真」页面：7 套 WebGL 三维设备视口、折叠控制栏、部件解剖、SOP 演练与故障排查台
 │   ├── data/
 │   │   └── staticFallback.ts        # 纯静态部署时的内置兜底数据与 localStorage 读写工具
 │   ├── services/
-│   │   └── api.ts                   # 前端通信总管：使用相对路径 `./api/...` 请求后端，无后端时自动无缝切换本地静态数据
+│   │   └── api.ts                   # 前端通信与三端鉴权总管：自适应对接 Web 后端 / Electron `/api/desktop-auth` / 静态加盐校验器
 │   ├── simulations/                 # 【三维仿真引擎模块】100% 纯代码过程化 PBR 建模，零外部资源依赖
 │   │   ├── builders/
 │   │   │   ├── analyticalBuilders.ts    # 分析仪器 3D 构建器：HPLC 液相色谱、USP I/II 溶出仪、UV-Vis 分光光度计
@@ -133,11 +135,13 @@
 │   ├── types/
 │   │   └── pharma.ts                # 全项目共享的 TypeScript 数据结构定义（规定药典、资源、SOP、计算器、工单的数据格式）
 │   ├── utils/
+│   │   ├── cryptoHash.ts            # 纯 TypeScript SHA-256 加盐凭据校验工具（兼容 HTTP / HTTPS / Android WebView）
 │   │   └── resourceMatcher.ts       # 药典检索与资源文库双向互通引擎（中文/CAS 自动转英文 INN 检索词、反查对应中文专论）
-│   ├── App.tsx                      # 前端总调度器：管理页面路由切换、双向传参跳转、深色模式及内存态管理员 Token
-│   ├── index.css                    # 全局样式表：引入 Tailwind CSS v4、暗黑模式变量、iOS 16px 防自动放大及打印样式
-│   └── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
-├── .env.example                     # 环境变量模板文件（说明 ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
+│   ├── App.tsx                      # 前端总调度器：管理页面路由切换、双向传参跳转、深色模式、移动底部栏及管理员登录态
+│   ├── index.css                    # 全局样式表：引入 Tailwind CSS v4、刘海屏安全区类名、暗黑模式变量、iOS 16px 防自动放大及打印样式
+│   ├── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
+│   └── vite-env.d.ts                # 全局编译期常量类型声明（如 `__STATIC_ADMIN_VERIFIER__`）
+├── .env.example                     # 环境变量模板文件（说明 ADMIN_USERNAME、ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
 ├── .gitignore                       # Git 忽略清单（防止把 node_modules、dist、.env 私密配置上传到 GitHub）
 ├── .npmrc                           # npm 解析策略文件（启用 legacy-peer-deps=true 防止 CI/Cloudflare 遇可选同级依赖报错）
 ├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
@@ -148,7 +152,7 @@
 ├── server.ts                        # 后端总入口：启动 Express 服务器，提供所有 /api/* 接口，并在开发/生产模式下托管前端页面
 ├── tsconfig.json                    # TypeScript 编译器配置（决定语法检查严格度与 @ 路径别名）
 ├── vercel.json                      # Vercel 平台自动部署配置文件（指定 dist 输出目录与路由重写）
-└── vite.config.ts                   # Vite 打包配置：设置 base: './' 相对路径、拷贝图片资源、禁用 HMR 时拦截 WS 及生成 .nojekyll
+└── vite.config.ts                   # Vite 打包配置：设置 base: './' 相对路径、注入加盐静态鉴权哈希、禁用 HMR 时拦截 WS 及生成 .nojekyll
 ```
 
 ---
@@ -169,13 +173,17 @@ npm install
 ```
 > 若国内网络安装缓慢，可临时指定镜像源：`npm install --registry=https://registry.npmmirror.com`
 
-### 第三步：配置环境变量（可选）
+### 第三步：配置管理员账号密码等环境变量（可选，Web / PC / APK 通用）
 复制 `.env.example` 为 `.env`：
 ```bash
 cp .env.example .env
 ```
-- 如果你希望通过配置文件固定后台密码，可以在 `.env` 里填上 `ADMIN_PASSCODE=你的强密码`。
-- 如果留空，首次启动后进入右上角 **「管理后台」** 页面，系统会自动弹出 **「首次启用：初始化管理员密码」** 表单，直接在网页上设置即可！
+- 如果你希望通过环境变量统一指定**管理后台登录账号与密码**，请在 `.env` 中填入：
+  ```env
+  ADMIN_USERNAME=admin
+  ADMIN_PASSCODE=你的强密码
+  ```
+- 如果留空，首次打开页面或客户端里的 **「管理后台」** 时，系统会自动弹出 **「首次启用：设置管理员账号与密码」** 表单，由你自行设定（设定后立即持久化并锁定初始化入口）。
 
 ### 第四步：启动全栈开发服务器
 ```bash
@@ -199,7 +207,98 @@ npm run dev
 
 ---
 
-## 5. 非覆盖式日期增量数据更新指南（保留源文件）
+## 5. 环境变量配置保姆级教程（Web / PC `.exe` / 手机 `.apk` 全平台）
+
+> 💡 **小白理解“环境变量”**：你可以把它看作软件运行前读取的一张**“私密配置小纸条”**（如管理后台账号密码、数据更新网址等）。把密码写在环境变量而不是直接写死在代码里，既**安全不泄露**，又能让你不改一行代码就换密码或换配置。
+
+### 5.1 全部环境变量一览表
+项目根目录自带模板文件 **`.env.example`**（已附全中文注释）：
+
+| 变量名 | 是否必填 | 默认值 | 适用端 | 用途与填法说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ADMIN_USERNAME`** | 选填 | `admin`（当仅配了密码时） | Web / PC `.exe` / Android `.apk` | **管理后台登录账号**（至少 2 个字符，建议纯字母/数字，如 `pharma_admin`） |
+| **`ADMIN_PASSCODE`** | 选填 | 空（留空则进页面首次初始化） | Web / PC `.exe` / Android `.apk` | **管理后台登录密码**（至少 6 位强密码）。配置后会禁用首次初始化页面 |
+| **`SESSION_SECRET`** | 生产推荐 | 自动生成随机串 | Web 全栈服务端 (`server.ts`) | 服务端签名管理员登录令牌（Token）的随机密钥，建议 32 位以上随机字符串 |
+| **`UPSTREAM_SITE_URL`** | 选填 | 空 | 增量脚本 / GitHub Actions | `scripts/incremental-update.mjs` 与月末定时任务自动拉取增量数据的源地址 |
+| **`NODE_ENV`** | 生产必填 | `development` | Web 全栈服务端 (`server.ts`) | 云服务器部署时设为 `production`，告知后端托管打包好的 `dist/` 静态前端 |
+| **`WORKFLOW_PAUSED`** | 选填 | `false` | GitHub Actions Variables | 设为 `true` 时一键暂停月末定时增量与自动构建部署；改回 `false` 即恢复 |
+| **`ANDROID_KEYSTORE_*`** | 选填 | 走标准调试签名 | Android `.apk` 正式版打包 | 包括 `ANDROID_KEYSTORE_PATH` / `PASSWORD` / `ALIAS` / `KEY_PASSWORD` 四项 |
+
+---
+
+### 5.2 不同部署平台分别在哪里配置环境变量？
+
+#### ① 本地开发 & 独立云服务器 / VPS（最常用 `.env` 文件）
+1. 在项目根目录复制模板生成真正生效的 `.env` 文件：
+   ```bash
+   cp .env.example .env
+   ```
+   *(Windows 用户也可直接在文件管理器复制 `.env.example` 重命名为 `.env`)*
+2. 用记事本、VS Code 或 `nano .env` 打开并填入（**注意：等号 `=` 左右不要留空格**）：
+   ```env
+   NODE_ENV=production
+   ADMIN_USERNAME=pharma_admin
+   ADMIN_PASSCODE=MyStrongPass@2026
+   SESSION_SECRET=change_this_to_a_32_char_random_secret_string
+   UPSTREAM_SITE_URL=
+   ```
+3. 保存后重启服务（本地重启 `npm run dev`，服务器执行 `pm2 restart pharma-wiki`）。`.gitignore` 已自动排除 `.env`，**绝不会误传到 GitHub**。
+
+#### ② GitHub Pages + GitHub Actions 云端打包（网页 / `.exe` / `.apk` 共用）
+打开你的 GitHub 仓库网页 → 顶部点 **Settings** → 左侧展开 **Secrets and variables** → 点击 **Actions**：
+1. 切换到 **`Variables`** 标签页 → 点击 **`New repository variable`**：
+   - 添加 **`ADMIN_USERNAME`**（例如 `admin`）
+   - 如需月末定时增量同步，添加 **`UPSTREAM_SITE_URL`**（填入源站地址）
+2. 切换到 **`Secrets`** 标签页 → 点击 **`New repository secret`**：
+   - 添加 **`ADMIN_PASSCODE`**（填入你的强密码，GitHub 会永久加密隐藏该密码，任何人都看不到明文）
+3. 配置完成后，重新运行一次 **部署工作流 (`deploy.yml`)** 或 **客户端编译工作流 (`build-apps.yml`)**，新生成的网页、`gh-pages` 分支、Windows `.exe` 和 Android `.apk` 就会自动受此账号密码保护！
+
+#### ③ Cloudflare Pages 部署配置
+1. 登录 Cloudflare Dashboard → 进入你的 Pages 项目 → 点击 **Settings → Environment variables**。
+2. 在 **Production**（以及按需在 Preview）下分别点 **Add variable**：
+   - `ADMIN_USERNAME` = `你的账号`
+   - `ADMIN_PASSCODE` = `你的密码`
+   - 可选：`NODE_VERSION` = `22`
+3. 保存后到 **Deployments** 页面点击最近一次部署右侧 `...` → **Retry deployment** 重新打包生效。
+
+#### ④ Vercel 部署配置
+1. 打开 Vercel 控制台 → 进入项目 → **Settings → Environment Variables**。
+2. 填入 **`ADMIN_USERNAME`** 与 **`ADMIN_PASSCODE`**，勾选 Production / Preview 后点击 **Save**。
+3. 前往 **Deployments** 对最新记录点击 **Redeploy** 触发重新构建。
+
+#### ⑤ Netlify 部署配置
+1. 打开 Netlify 控制台 → **Site configuration → Environment variables → Add a variable**。
+2. 添加 **`ADMIN_USERNAME`** 与 **`ADMIN_PASSCODE`** 并保存。
+3. 切换到 **Deploys → Trigger deploy → Deploy site** 重新打包生效。
+
+#### ⑥ Windows PC 桌面端（便携版 / 安装版 `.exe`）免重新打包改密码！
+Windows 桌面端支持**三层环境变量读取**，无需重编 `.exe` 就能改后台密码：
+- **方式 1（便携版 `.exe` 最推荐）**：在 `YaoYanZhiKu-Portable-1.0.0-win-x64.exe` **同级文件夹**下新建 `.env` 文件，写入：
+  ```env
+  ADMIN_USERNAME=admin
+  ADMIN_PASSCODE=12345678
+  ```
+  关闭软件再双击打开，即刻使用新账号密码登录！
+- **方式 2（安装版 `.exe` 推荐）**：按 `Win + R` 输入 `%APPDATA%\药研智库` 回车，把 `.env` 文件放进该目录即可。
+- **方式 3**：若你未放外置 `.env` 文件，桌面端会自动回退到 GitHub 云端构建时注入的 `ADMIN_USERNAME` / `ADMIN_PASSCODE`；若两者均未配，则首次打开桌面的 **「管理后台」** 直接在界面上设置并加密保存。
+
+#### ⑦ Android 手机端（`.apk`）
+- **推荐做法**：按上面「② GitHub Actions 云端打包」提前在仓库 Variables/Secrets 配好 `ADMIN_USERNAME` 和 `ADMIN_PASSCODE`，再点击云端编译 `.apk`（构建期会转为随机盐 SHA-256 校验器写进安装包，**反编译 APK 也看不到明文密码**）。
+- **免配置做法**：如果你打包时完全没填环境变量，首次在手机上打开 App 的 **「管理后台」**，系统会引导你现场设置一次账号与密码并加密存储在手机本地。
+
+---
+
+### 5.3 环境变量生效优先级与新手避坑
+1. **生效优先级（从高到低）**：
+   - Windows 桌面端：`同级/userData 外置 .env` &gt; `Windows 系统环境变量` &gt; `打包期 GitHub Secrets` &gt; `首次界面初始化`
+   - Web 全栈版：`.env / 服务器进程环境变量` &gt; `data/pharma-db.json 中首次初始化的加密账号`
+   - 静态网页 / Android APK：`构建期环境变量 (ADMIN_USERNAME / ADMIN_PASSCODE)` &gt; `设备本地首次初始化`
+2. **Windows 记事本建 `.env` 变成 `.env.txt` 的坑**：Windows 默认隐藏已知文件后缀，用记事本保存时若选错了类型，文件名实际上是 `.env.txt`，程序读不到！请在文件夹顶部菜单「查看 → 勾选 **文件扩展名**」，确认名字严格是 `.env`（没有 `.txt` 后缀）。
+3. **静态托管改了环境变量不生效的坑**：GitHub Pages / Cloudflare / Vercel / Netlify / APK 都是在 **`npm run build` 打包那一刻** 把账号密码编译成加密校验器的，改完后台环境变量**一定要重新点一次 Deploy / Run workflow** 才会生效。
+
+---
+
+## 6. 非覆盖式日期增量数据更新指南（保留源文件）
 
 为了在**上游数据源更新或导入新抓取批次**时确保**绝对不破坏、不覆盖任何原始数据文件**，项目内置了 **`scripts/incremental-update.mjs`**（纯 Node.js 零额外依赖脚本）。
 
@@ -245,7 +344,7 @@ npm run dev
 
 ---
 
-## 6. 相对路径构建与双模式运行原理
+## 7. 相对路径构建与双模式运行原理
 
 很多新手部署到 **GitHub Pages**（地址常为 `https://你的名字.github.io/仓库名/`）或者 **虚拟主机子目录** 时，常常遇到“首页白屏、CSS 加载失败、图片/JSON 404”的坑。原因在于默认打包生成的路径是绝对根路径 `/assets/xxx.js`，浏览器会去域名根目录寻找，从而找不到文件。
 
@@ -257,9 +356,9 @@ npm run dev
 
 ---
 
-## 7. 多平台保姆级部署教程
+## 8. 多平台保姆级部署教程
 
-### 7.1 GitHub Actions 自动工作流（月末 00:00:00 定时唤醒 + 可手动启停 + 推 `gh-pages` 分支部署）
+### 8.1 GitHub Actions 自动工作流（月末 00:00:00 定时唤醒 + 可手动启停 + 推 `gh-pages` 分支部署）
 
 项目已内置一体化工作流文件 **`.github/workflows/deploy.yml`**，包含三大核心能力：
 
@@ -275,7 +374,9 @@ npm run dev
 #### 如何首次配置、自动/手动启动与随时停止？
 1. **开启仓库写入权限**：打开 GitHub 仓库 → **Settings → Actions → General → Workflow permissions**，勾选 **`Read and write permissions`** 后点击 **Save**（否则工作流无法推送 `gh-pages` 或自动提交月末日期快照）。
 2. **设置 Pages 发布源**：左侧进入 **Settings → Pages** → **Build and deployment / Source** 下拉选择 **`GitHub Actions`**。
-3. **配置数据源变量（可选，用于月末自动增量更新）**：进入 **Settings → Secrets and variables → Actions → Variables**，新建变量 **`UPSTREAM_SITE_URL`** 填入数据源地址。
+3. **配置数据源与管理后台环境变量（可选）**：
+   - 进入仓库 **Settings → Secrets and variables → Actions → Variables**：可新建 **`UPSTREAM_SITE_URL`**（月末增量数据源）与 **`ADMIN_USERNAME`**（管理员登录账号，不填默认 `admin`）；
+   - 进入 **Secrets**：可新建 **`ADMIN_PASSCODE`**（管理员登录密码）。工作流在打包网页、Windows `.exe` 与 Android `.apk` 时会自动把凭据转为安全加盐哈希注入校验器。
 4. **手动启动（随时按需执行）**：打开仓库顶部 **Actions** → 选中工作流 → 点击右侧 **`Run workflow`**，在下拉选项中选择模式即可立即手动运行：
    - `sync-and-deploy`：立即执行增量脚本 + 打包推送并部署 `gh-pages`
    - `sync-only`：仅运行 `scripts` 生成带日期的新数据快照，暂不重新部署网页
@@ -288,7 +389,7 @@ npm run dev
 
 ---
 
-### 7.2 Cloudflare Pages 部署
+### 8.2 Cloudflare Pages 部署
 
 Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上限 25 MiB，本项目静态资源 JSON 约 **9.1 MB**，完全合规且加载迅速），提供两种部署方式：
 
@@ -300,7 +401,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
    - **Framework preset**：`Vite`（或 `None`）
    - **Build command**：`npm run build`
    - **Build output directory**：`dist`
-   - **Environment variables**：无需额外填写（可选加 `NODE_VERSION` = `22`）
+   - **Environment variables**：按需添加 `ADMIN_USERNAME`、`ADMIN_PASSCODE`（可选加 `NODE_VERSION` = `22`）
 4. 点击 **Save and Deploy**，约 1 分钟后即可通过 `*.pages.dev` 域名访问（支持绑定自己的域名并自动签发 SSL 证书）。
 
 #### 方式 B：本地打包后直接网页上传 `dist/`
@@ -313,7 +414,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
 
 ---
 
-### 7.3 Vercel 部署
+### 8.3 Vercel 部署
 
 项目根目录已内置 `vercel.json`，Vercel 会自动识别构建配置：
 
@@ -323,6 +424,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
    - **Framework Preset**：`Vite`
    - **Build Command**：`npm run build`
    - **Output Directory**：`dist`
+   - **Environment Variables**：可按第 5 节填入 `ADMIN_USERNAME` 与 `ADMIN_PASSCODE`
 4. 点击 **Deploy** 等待构建完成即可获得线上访问域名。
 
 > 命令行部署方式（适合本地一键发布）：
@@ -334,7 +436,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
 
 ---
 
-### 7.4 Netlify 部署
+### 8.4 Netlify 部署
 
 项目根目录已内置 `netlify.toml`，支持 Git 自动构建与拖拽上传两种方式：
 
@@ -344,6 +446,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
 3. 确认构建配置（`netlify.toml` 会自动填入）：
    - **Build command**：`npm run build`
    - **Publish directory**：`dist`
+   - **Environment variables**：可按第 5 节填入 `ADMIN_USERNAME` 与 `ADMIN_PASSCODE`
 4. 点击 **Deploy site**。
 
 #### 方式 B：极简拖拽部署（无需连接 Git）
@@ -352,7 +455,7 @@ Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上�
 
 ---
 
-### 7.5 独立云服务器 / VPS 全栈部署（推荐生产环境）
+### 8.5 独立云服务器 / VPS 全栈部署（推荐生产环境）
 
 如果你希望**开启完整 Node.js 后端、让所有用户的数据真实保存在服务器硬盘上、使用正式管理员密码登录并执行定时增量更新**，请部署在腾讯云、阿里云、AWS、DigitalOcean 或任意 Linux VPS 上。
 
@@ -388,6 +491,7 @@ nano .env
 在 `.env` 中写入生产配置：
 ```env
 NODE_ENV=production
+ADMIN_USERNAME=请设置管理员账号
 ADMIN_PASSCODE=请设置一个高强度管理员密码
 SESSION_SECRET=请设置一段至少32位的随机复杂字符串
 # 如需定时增量拉取上游更新，可在此填写数据源地址
@@ -443,7 +547,7 @@ sudo certbot --nginx -d 你的域名.com
 
 ---
 
-### 7.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）
+### 8.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）
 
 传统的 PHP/HTML 虚拟主机通常不支持长驻 Node.js 进程，此时可使用本项目的**纯静态相对路径打包模式**上传运行：
 
@@ -452,6 +556,7 @@ sudo certbot --nginx -d 你的域名.com
    npm install
    npm run build
    ```
+   *(若需预设虚拟主机站点后台密码，打包前先按第 5 节在本地 `.env` 配好 `ADMIN_USERNAME` 和 `ADMIN_PASSCODE` 再执行 `npm run build`)*
 2. 打开生成的 **`dist/`** 文件夹，里面包含 `index.html`、`assets/`、`data/pharma-resources.json`、`src/assets/images/`、`.nojekyll`。
 3. 通过 FTP（如 FileZilla）或虚拟主机文件管理器，把 **`dist/` 文件夹里面的全部内容** 上传到网站根目录（例如 `public_html/`、`htdocs/` 或 `/www/wwwroot/你的域名/`）。
    > ⚠️ **注意**：上传的是 `dist/` **里面的内容**（保证 `index.html` 直接位于网站根目录或指定子目录下），不要把源码 `src/` 或 `node_modules/` 传上去！
@@ -475,7 +580,7 @@ sudo certbot --nginx -d 你的域名.com
 
 ---
 
-### 7.7 Windows PC 桌面端（便携版 / 安装版 `.exe`）与 Android 手机端（`.apk`）打包教程
+### 8.7 Windows PC 桌面端（便携版 / 安装版 `.exe`）与 Android 手机端（`.apk`）打包教程
 
 本项目已为客户端离线运行做好完全隔离的子工程设计（`desktop/` 与 `mobile/` 独立管理依赖，不会影响网页端部署速度），并提供 **云端零环境一键构建（最推荐小白）** 与 **本地命令行手动编译** 两种方式。
 
@@ -523,6 +628,15 @@ npm run build:apk
 ```
 > 打包完成后，成品位于 **`mobile/release/YaoYanZhiKu-Android-v1.0.0.apk`**，通过微信/数据线传到手机即可直接安装（手机首次安装需允许“安装未知来源应用”）。
 
+#### 三端（Web / Windows .exe / Android .apk）管理后台环境变量配置指南
+管理后台现已全面启用 **「账号 + 密码」** 双重鉴权，且三端均直接支持通过环境变量配置：
+| 运行平台 | 环境变量配置位置 | 未配置环境变量时的行为 |
+| :--- | :--- | :--- |
+| **Web 全栈版 (`server.ts`)** | 项目根目录 `.env` 或服务器进程环境变量中设置 `ADMIN_USERNAME` + `ADMIN_PASSCODE` | 首次打开后台进入“首次初始化”，提交后经 `scrypt` 加密保存在 `data/pharma-db.json` |
+| **Web 纯静态版**（GitHub Pages / Cloudflare / Vercel / Netlify） | 在对应平台控制台（或 GitHub Variables/Secrets）配置 `ADMIN_USERNAME` + `ADMIN_PASSCODE`，构建期自动生成加盐 SHA-256 校验器（源码**零明文泄露**） | 首次打开后台进入“首次初始化”，本地加密保存在当前浏览器存储中 |
+| **Windows PC 桌面端（便携版 / 安装版 `.exe`）** | 方式 1：**推荐**把 `.env` 文件放在 `.exe` 同级目录（便携版尤为方便）或 `%APPDATA%\药研智库\.env`，随时修改无需重打包；<br>方式 2：系统环境变量设置 `ADMIN_USERNAME` + `ADMIN_PASSCODE`；<br>方式 3：打包前通过 GitHub Secrets 预置 | 首次打开桌面端后台设置账号密码，经 Node `scrypt` 加密保存于本机应用数据目录 `desktop-admin-auth.json` |
+| **Android 手机端（`.apk`）** | 在 GitHub 仓库 **Variables** 设置 `ADMIN_USERNAME`、**Secrets** 设置 `ADMIN_PASSCODE`（或本地构建前导出环境变量） | 首次在手机点开“管理后台”时自由设置手机端独立账号与密码 |
+
 #### 进阶：配置正式发布签名（用于上架应用商店或长期覆盖升级）
 默认情况下，未检测到签名证书时脚本会自动执行 `assembleDebug` 生成已带调试签名的可安装 APK（防止手机提示“未签名无法解析安装包”）。如果你要发布正式签名版：
 1. 生成一次专属签名密钥库（记住密码并妥善备份，切勿上传到 Git）：
@@ -537,20 +651,20 @@ npm run build:apk
 
 ---
 
-## 8. 移动端与多设备适配特性
+## 9. 移动端（APK）与桌面端适配特性
 
-本项目已针对手机（`360px`–`430px`）、平板（`768px`–`1024px`）与桌面宽屏（`1280px`–`1440px+`）进行专门适配优化：
-- **导航栏跨端自适应**：移动端顶部吸顶导航高度仅 `56px`（不遮挡正文），点击汉堡按钮展开大触控抽屉；在 `768px` 平板端智能收窄链接间距，防止 6 个菜单项挤压换行；全部按钮触控热区均达到 **`44px × 44px`** 以上。
-- **全库 2.6 万文献移动阅览优化**：超长化学名称与英文文件标题采用 `overflow-wrap: anywhere` 自动换行不撑破手机屏幕；操作按钮（「在线预览」「复制链接」「打开/下载」）与翻页条在手机端自动铺满对齐方便拇指点击；PDF 预览弹窗采用动态视口高度 `90dvh` 兼容手机浏览器地址栏收起/展开。
-- **主从列表智能定位**：在手机端浏览「药典检索」与「知识库」时，点击任意专论或 SOP 条目会自动平滑滚动至详情区域；筛选标签栏支持横向顺滑手势滚动。
-- **16 项计算器移动端专用选择器**：手机端顶部提供原生的分组下拉切换器，一键切换任意计算工具，宽表格均包裹 `overflow-x-auto` 横向滚动容器。
-- **3D 仿真视口多端触控适配**：三维实验画布显式开启 `touch-action: none` 与 `OrbitControls` 单指拖拽旋转 / 双指捏合缩放；底部参数调节控制栏支持一键折叠，保证手机横竖屏下设备主体不被 HUD 遮挡，并自带 WebGL 不可用时的平滑降级卡片。
-- **后台移动端标签导航**：手机访问管理后台时，左侧边栏自动变为顶部横向滑动导航条，全库资源管理表支持平滑横向滑动。
-- **iOS 防自动放大**：`src/index.css` 对移动端 `< 640px` 的表单控件统一限制字号下限为 `16px`，彻底消除 iPhone Safari 点击搜索框时画面突然自动放大的问题。
+本项目已针对手机竖屏 / APK 容器（`360px`–`430px`）、平板（`768px`–`1024px`）与 Windows PC 桌面宽屏（`1280px`–`1440px+`）进行全栈体验与视觉重构：
+- **Android 手机端底部拇指导航 Dock**：新增 `MobileTabBar`（仅移动端显示，`56px` + `env(safe-area-inset-bottom)` 底部手势条安全区适配），单手即可一键切换 **首页 / 药典 / 文库 / 3D仿真 / 计算**，同时自动适配顶部刘海/打孔屏 `env(safe-area-inset-top)`。
+- **顶部导航栏与抽屉菜单美化**：电脑端保持简洁三区单行与「管理后台 / 后台已登录」胶囊边界态；手机端抽屉内置日/夜间主题切换按钮与 2 列大触控网格卡片，所有按钮均满足 **`44px × 44px`** 无障碍触控热区标准。
+- **首页移动端卡片降噪与双列矩阵**：在手机/APK 上将首页「全球八大药典收载」优化为紧凑双列方块网格（`grid-cols-2`），核心数据栏与三大平台入口卡片采用圆角卡片与 `aspect-[16/10]` 自适应比例，信息主次清晰不拥挤。
+- **Windows PC 桌面端窗口优化**：`desktop/main.cjs` 默认开启 `1400×900` 黄金办公比例（最小尺寸 `1024×680`），配合简洁中文化菜单栏与清晰亮白初始背景，启动无黑屏闪烁。
+- **全库 2.6 万文献与弹窗移动适配**：超长化学名称采用 `overflow-wrap: anywhere` 自动换行；PDF 预览弹窗与后台编辑表单采用 `90dvh` 动态高度兼容手机软键盘与浏览器栏缩放。
+- **3D 仿真视口多端触控适配**：三维实验画布显式开启 `touch-action: none` 与单指拖拽 / 双指缩放，底部参数控制栏可一键折叠防止遮挡设备模型。
+- **iOS / Android WebView 防误放大**：`src/index.css` 对 `< 640px` 输入框统一设置 `16px` 下限与去除点击高亮阴影，输入更顺滑。
 
 ---
 
-## 9. 编程与部署常见踩坑与排错指南
+## 10. 编程与部署常见踩坑与排错指南
 
 1. **坑 1：部署到 GitHub Pages（如 `xxx.github.io/my-repo/`）后打开白屏，控制台报 JS/CSS/图片/JSON 404**
    - **原因**：打包配置未启用相对路径，资源请求去了域名根目录 `/` 而非 `/my-repo/`。
@@ -576,9 +690,9 @@ npm run build:apk
    - **原因**：`pharma-resources.json` 文件体积约 9.1 MB，而绝大多数浏览器对单个域名的 `localStorage` 硬限制仅为 5 MB。
    - **解决**：在纯静态模式下，`src/services/api.ts` 不缓存全量库到 `localStorage`，而是直接按需读取静态包 `./data/pharma-resources.json` 到**内存变量**中；只将你在静态后台预览时**新增/修改/删除的那几条轻量差异补丁（delta patch）**存入 `localStorage`（仅几 KB），既快又永不爆仓。
 
-7. **坑 7：为什么部署到 GitHub Pages / Cloudflare Pages 后，进后台点击按钮不需要密码，提示“纯静态托管模式”？**
-   - **原因**：GitHub Pages、Cloudflare Pages、Netlify、静态虚拟主机只托管 HTML/JS/CSS/JSON 静态文件，**没有运行 Node.js 后端进程 (`server.ts`)**。为了让页面仍可演示和检索 2.6 万文献，程序会自动切换为纯静态本地模式。
-   - **解决**：如果你需要多人在线实时同步、服务端密码登录与后台永久存盘，请参考 **7.5 节** 部署到支持 Node.js 的云服务器或容器平台（如阿里云/腾讯云/Railway/Fly.io）。
+7. **坑 7：为什么纯静态站点或 Android APK 里配置了 `ADMIN_USERNAME` / `ADMIN_PASSCODE`，在打包后的 JS 文件里却搜不到明文密码？**
+   - **原因与安全设计**：如果把明文账号密码直接写进前端 JS 或手机 `.apk` 资源包里，任何人解压一下安装包就能看到密码。因此本项目在 `vite.config.ts` 中只把环境变量编译成**加随机盐的 SHA-256 校验器 (`__STATIC_ADMIN_VERIFIER__`)** 注入前端，浏览器或手机登录时对用户输入做同盐哈希比对，**绝不泄露明文凭据**。
+   - **提示**：若要在静态托管（GitHub Pages/Cloudflare/Vercel/Netlify）或手机 APK 里更换已固化的环境变量密码，修改对应环境变量/Secrets 后重新触发一次构建即可；如果使用的是 **Windows PC 便携版 `.exe`**，直接修改 `.exe` 旁边的 `.env` 文件重启软件就能立刻生效，无需重新打包！
 
 8. **坑 8：增量更新或重新部署时怕误覆盖 `data/` 里的原始数据？**
    - **原因**：直接覆盖写入或直接删除整个目录重建会导致历史版本或人工在后台录入的数据丢失。
@@ -610,4 +724,8 @@ npm run build:apk
 14. **坑 14：Android 打包如果直接跑 `gradlew assembleRelease` 却不配签名证书，生成的 APK 在手机上会提示“安装包已损坏 / 无法解析”；另外把 Electron 放进根目录会导致网页端部署超时**
     - **Android 未签名包陷阱**：Android 系统严禁安装未签名的 `*-release-unsigned.apk`。因此 `mobile/scripts/build-apk.mjs` 做了智能切换：检测到签名密钥环境变量时才跑正式签名发布包；否则自动走 `assembleDebug`（自带 Android 标准调试签名），确保无论是 GitHub Actions 还是新手本地编出来的 APK 传到手机就能直接安装；同时 `mobile/scripts/prepare-android.mjs` 会自动给 `AndroidManifest.xml` 注入 `android:hardwareAccelerated="true"`，保证手机 GPU 流畅渲染 7 套 WebGL 三维仿真设备。
     - **依赖隔离原因**：Electron 会额外下载约 150MB 二进制内核，如果写进根目录 `package.json`，会导致 Vercel / Cloudflare Pages / GitHub Pages 网页构建慢且易超限。把桌面端放在 `desktop/`、安卓端放在 `mobile/` 后，Web 端与客户端完全互不干扰。
+
+15. **坑 15：浏览器或 Android WebView 在非 HTTPS 的局域网 `http://127.0.0.1` 下无法使用 `window.crypto.subtle` 导致登录校验报错**
+    - **原因**：Web Crypto API (`crypto.subtle`) 在许多手机 WebView 或局域网非 `https://` 地址中会被系统禁用，从而导致前端密码哈希失败。
+    - **解决**：本项目未依赖受限的 `crypto.subtle`，而是通过 `src/utils/cryptoHash.ts` 实现零依赖纯 TypeScript **SHA-256 + 恒定时间比对 (`timingSafeHexMatch`)**，同时配合 `server.ts` 与 `desktop/main.cjs` 的 Node 原生 **`scrypt`** 加盐哈希，保证无论在 `http://` 局域网、Electron 桌面端、还是 Android `.apk` 中都能 100% 稳定完成账号密码登录鉴权。
 

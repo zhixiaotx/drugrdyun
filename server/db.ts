@@ -42,6 +42,10 @@ export function loadDatabase(): PharmaDatabase {
         ? parsed.calculationLogs
         : INITIAL_DB.calculationLogs,
       inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : INITIAL_DB.inquiries,
+      adminUsername:
+        typeof parsed.adminUsername === 'string' && parsed.adminUsername.trim()
+          ? parsed.adminUsername.trim()
+          : null,
       adminCredentialHash:
         typeof parsed.adminCredentialHash === 'string' ? parsed.adminCredentialHash : null,
     };

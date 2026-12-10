@@ -123,6 +123,7 @@ export interface PharmaDatabase {
   calculators: CalculatorConfig[];
   calculationLogs: CalculationLog[];
   inquiries: Inquiry[];
+  adminUsername?: string | null;
   adminCredentialHash: string | null;
 }
 
