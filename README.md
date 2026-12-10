@@ -782,6 +782,6 @@ npm run build:apk
     - **画布解决**：`src/components/SimulationsView.tsx` 现已改为纯文档流分层（`<header>` 标题栏 + 无任何浮层的 `<div ref={canvasMountRef}><canvas /></div>` + 底部 `<footer>` 控制栏），并使用 `renderer.setSize(w, h, false)` 由 CSS `w-full h-full` 严格贴合边界、父级网格加 `min-w-0`，在电脑端、Web 端与手机端均做到零遮挡不溢出。
     - **跨平台桌面打包坑**：
       1. **macOS 未签名卡死**：若未传入 Apple Developer ID 证书且不设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 与 `mac.identity: null`，云端编译可能失败；且首次在 Mac 本地运行需执行一次 `sudo xattr -cr /Applications/药研智库.app` 放行；
-      2. **Linux 编译 `.rpm` 报错找不到 `rpmbuild`**：Ubuntu Runner 默认没装 `rpm` 工具，需在 CI 前置步骤安装 `sudo apt-get install -y rpm` 才能一次产齐 `.AppImage`、`.deb` 与 `.rpm`；
+      2. **Linux 编译 `.deb`/`.rpm` 报错 `Please specify project homepage` 或找不到 `rpmbuild`**：`electron-builder` 打包 Linux `.deb`/`.rpm` 时（`FpmTarget`）强制要求 `desktop/package.json` 必须包含有效的 `homepage` 与 `author` 字段，且 Ubuntu Runner 默认没装 `rpm` 工具，需配置好 `homepage`/`author` 并在 CI 前置步骤安装 `sudo apt-get install -y rpm` 才能一次产齐 `.AppImage`、`.deb` 与 `.rpm`；
       3. **Windows 32位老旧实验室电脑兼容**：在 `desktop/package.json` 的 `win.target` 中同时声明 `"arch": ["x64", "ia32"]` 即可在 64 位 Windows 上顺便编译出 32 位便携版与安装版 `.exe`。
 
