@@ -129,7 +129,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-16 md:pb-0">
+    <div className="min-h-dvh flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 pb-mobile-dock">
       <Navbar
         activeRoute={activeRoute}
         onNavigate={handleNavigate}
@@ -138,7 +138,7 @@ export default function App() {
         onToggleDark={() => setDarkMode((prev) => !prev)}
       />
 
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         {loadError && (
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
             <div className="p-4 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 rounded-md flex items-center justify-between text-xs text-rose-700 dark:text-rose-300">

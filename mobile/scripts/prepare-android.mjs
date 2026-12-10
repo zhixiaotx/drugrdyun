@@ -106,5 +106,34 @@ if (fs.existsSync(manifestPath)) {
   fs.writeFileSync(manifestPath, manifest, 'utf8');
 }
 
+// 适配 Android 15 (API 35+) 强制 Edge-to-Edge：防止系统底部导航栏/状态栏遮挡 WebView 的顶部栏与底部快捷导航
+const varsGradlePath = path.join(androidDir, 'variables.gradle');
+let compileSdk = 35;
+if (fs.existsSync(varsGradlePath)) {
+  const varsText = fs.readFileSync(varsGradlePath, 'utf8');
+  const m = /compileSdkVersion\s*=\s*(\d+)/.exec(varsText);
+  if (m) compileSdk = Number.parseInt(m[1], 10);
+}
+if (compileSdk >= 35) {
+  const v35Dir = path.join(resDir, 'values-v35');
+  fs.mkdirSync(v35Dir, { recursive: true });
+  const v35Styles = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+    </style>
+</resources>
+`;
+  fs.writeFileSync(path.join(v35Dir, 'styles.xml'), v35Styles, 'utf8');
+}
+
 console.log(`Android 工程准备就绪 (v${resolvedVer})！可运行 npm run build:apk 进行 Gradle 打包。`);
 

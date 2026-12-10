@@ -88,7 +88,7 @@
 │   │   └── mipmap-*/ic_launcher.png # Android 各分辨率桌面启动图标（mdpi / hdpi / xhdpi / xxhdpi / xxxhdpi）
 │   ├── scripts/
 │   │   ├── build-apk.mjs            # 自动识别签名密钥、按动态版本号命名产物并调用 Gradle 编译可直接安装到手机的 .apk（输出至 mobile/release/）
-│   │   └── prepare-android.mjs      # 同步 dist/ -> mobile/www/、写入递增版 Android versionCode/versionName、清理默认自适应图标 XML 并开启 WebGL 加速
+│   │   └── prepare-android.mjs      # 同步 dist/ -> mobile/www/、写入递增版 Android versionCode/versionName、清理自适应图标并适配 Android 15 导航栏防遮挡
 │   ├── capacitor.config.json        # Capacitor 配置文件（应用包名 org.pharmaresearch.hub、中文名“药研智库”、HTTPS 本地容器协议）
 │   └── package.json                 # Capacitor Core / CLI / Android 依赖清单与一键编译脚本
 ├── public/
@@ -112,13 +112,13 @@
 │   │   ├── AboutContactView.tsx     # 「联系与关于」页面：平台介绍、合规免责声明、用户反馈/专论申请表单
 │   │   ├── AdminConsole.tsx         # 「管理后台」完整界面：Web/桌面/手机三端统一账号密码鉴权、备份、精编专论/全库资源/SOP/计算器/工单管理
 │   │   ├── CalculatorsView.tsx      # 「计算工具」页面：包含全部 16 项制药与 QC 计算器的数学公式、输入界面及存证打印
-│   │   ├── DrivePreviewModal.tsx    # 公用在线 PDF 预览弹窗组件：供「药典检索」与「资源文库」共同调用（移动端 90dvh 自适应）
-│   │   ├── Footer.tsx               # 网站底部栏：版权说明、快捷导航、浅色/深色模式切换按钮
+│   │   ├── DrivePreviewModal.tsx    # 公用在线 PDF 预览弹窗组件：供「药典检索」与「资源文库」共同调用（88dvh + 顶部/底部安全区自适应）
+│   │   ├── Footer.tsx               # 网站底部栏：品牌徽标+版本号、手机端对称双列快捷触控网格+日夜间切换+返回顶部、桌面端单行排版
 │   │   ├── HomePage.tsx             # 「首页」：搜索横幅、4项核心数据栏、2/4列响应式八大药典入口网格、三大模块展示
 │   │   ├── ImageWithFallback.tsx    # 图片安全加载组件：如果图片意外加载失败会自动显示优雅的占位卡片，防止出现裂图图标
 │   │   ├── KnowledgeView.tsx        # 「知识库」页面：按 QA/QC/微生物/验证/色谱等分类筛选、SOP 全文阅读、收藏与打印
-│   │   ├── MobileTabBar.tsx         # 移动端底部拇指导航栏（仅小屏/APK 显示：首页 / 药典 / 文库 / 3D仿真 / 计算，带安全区适配）
-│   │   ├── Navbar.tsx               # 顶部导航栏：统一显示 ./logo.png 品牌图标、电脑端三区单行与登录态按钮，手机端精简汉堡抽屉+日夜间切换
+│   │   ├── MobileTabBar.tsx         # 移动端底部拇指导航栏（仅小屏/APK 显示：首页 / 药典 / 文库 / 3D仿真 / 计算，带超窄屏与安全区适配）
+│   │   ├── Navbar.tsx               # 顶部导航栏：统一显示 ./logo.png 品牌图标、电脑端三区单行与登录态按钮，手机端可滚动抽屉+日夜间切换
 │   │   ├── PharmacopoeiaView.tsx    # 「药典检索」页面：八大药典筛选 + 与全库 25,998 份原版 PDF 专著实时联动预览
 │   │   ├── ResourceLibraryView.tsx  # 「资源文库」页面：25,998 条文献检索、中文/CAS 号扩展映射及一键直达对应中文精编专论
 │   │   └── SimulationsView.tsx      # 「3D 仿真」页面：无遮挡独立画布视口（顶部标题栏 + 纯净 Canvas + 部件聚焦栏 + 底部控制条）、SOP 演练与故障排查台
@@ -140,10 +140,10 @@
 │   ├── utils/
 │   │   ├── cryptoHash.ts            # 纯 TypeScript SHA-256 加盐凭据校验工具（兼容 HTTP / HTTPS / Android WebView）
 │   │   └── resourceMatcher.ts       # 药典检索与资源文库双向互通引擎（中文/CAS 自动转英文 INN 检索词、反查对应中文专论）
-│   ├── App.tsx                      # 前端总调度器：管理页面路由切换、双向传参跳转、深色模式、移动底部栏及管理员登录态
-│   ├── index.css                    # 全局样式表：引入 Tailwind CSS v4、刘海屏安全区类名、暗黑模式变量、iOS 16px 防自动放大及打印样式
+│   ├── App.tsx                      # 前端总调度器：管理页面路由切换、双向传参跳转、深色模式、移动底部防遮挡留白及管理员登录态
+│   ├── index.css                    # 全局样式表：Tailwind CSS v4、刘海/手势条安全区、.pb-mobile-dock、scroll-padding 防遮挡与 iOS 16px 输入保护
 │   ├── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
-│   └── vite-env.d.ts                # 全局编译期常量类型声明（如 `__STATIC_ADMIN_VERIFIER__`）
+│   └── vite-env.d.ts                # 全局编译期常量类型声明（如 `__APP_VERSION__`、`__BUILD_TIME__`、`__STATIC_ADMIN_VERIFIER__`）
 ├── .dockerignore                    # Docker 构建忽略清单（排除本地依赖与客户端编译目录，不打包敏感配置）
 ├── .env.example                     # 环境变量模板文件（说明 ADMIN_USERNAME、ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
 ├── .gitignore                       # Git 忽略清单（防止把 node_modules、dist、.env 私密配置上传到 GitHub）
@@ -684,14 +684,18 @@ npm run build:apk
 
 ---
 
-## 9. 移动端（APK）与桌面端适配特性
+## 9. 移动端（APK）与多设备桌面端适配特性
 
-本项目已针对手机竖屏 / APK 容器（`360px`–`430px`）、平板（`768px`–`1024px`）与 Windows PC 桌面宽屏（`1280px`–`1440px+`）进行全栈体验与视觉重构：
-- **Android 手机端底部拇指导航 Dock**：新增 `MobileTabBar`（仅移动端显示，`56px` + `env(safe-area-inset-bottom)` 底部手势条安全区适配），单手即可一键切换 **首页 / 药典 / 文库 / 3D仿真 / 计算**，同时自动适配顶部刘海/打孔屏 `env(safe-area-inset-top)`。
-- **顶部导航栏与抽屉菜单美化**：电脑端保持简洁三区单行与「管理后台 / 后台已登录」胶囊边界态；手机端抽屉内置日/夜间主题切换按钮与 2 列大触控网格卡片，所有按钮均满足 **`44px × 44px`** 无障碍触控热区标准。
+本项目已针对**超小屏/折叠屏外屏（`320px`–`360px`）**、**主流全面屏手机/APK（`375px`–`430px`）**、**平板与横屏（`768px`–`1024px`）**及 **Windows/macOS/Linux 桌面宽屏（`1280px`–`1440px+`）** 进行全链路视觉与交互适配：
+- **移动端底部导航防遮挡全设备方案**：
+  - `src/App.tsx` 使用动态视口 `min-h-dvh` 搭配 `src/index.css` 的 **`.pb-mobile-dock`**（`calc(5.5rem + env(safe-area-inset-bottom, 0px))`），在页面最底部自动预留高于底部固定栏（`57px + safe-area`）的安全呼吸间距，保证任何屏幕比例下滚到底部时 `<Footer />`、版权信息、免责入口与日/夜间切换按钮都**完全可见、不被 `MobileTabBar` 遮挡**；
+  - 全局添加 `scroll-padding-top` 与移动端 `scroll-padding-bottom`，点击锚点跳转或弹出软键盘聚焦底部输入框时页面会自动避开上下固定栏；
+  - `mobile/scripts/prepare-android.mjs` 针对 **Android 15（API 35+）强制 Edge-to-Edge** 自动生成 `res/values-v35/styles.xml`（`windowOptOutEdgeToEdgeEnforcement=true`），彻底避免安卓系统手势条/三大金刚键盖住应用底部导航栏；
+  - 顶部移动端汉堡抽屉增加动态 `max-h` 与纵向滚动，横屏手机打开菜单也不会被底部栏截断；`MobileTabBar` 标签在 `320px`–`360px` 窄屏自动微调为 `10px` 防止文字换行折断。
+- **移动端页脚重构美化与顶部导航抽屉**：`Footer.tsx` 在手机端由杂乱换行文字改为「品牌徽标 + 版本号 + 右侧日夜间快捷按钮 → 2×3 对称圆角触控导航网格（含 42px 点击热区）→ 细线合规版权栏与一键返回顶部」的三段式精致排版；顶部抽屉内置日/夜间主题切换按钮与 2 列大触控网格卡片，电脑端保持简洁三区单行与「管理后台 / 后台已登录」清晰边界态。
 - **首页移动端卡片降噪与双列矩阵**：在手机/APK 上将首页「全球八大药典收载」优化为紧凑双列方块网格（`grid-cols-2`），核心数据栏与三大平台入口卡片采用圆角卡片与 `aspect-[16/10]` 自适应比例，信息主次清晰不拥挤。
-- **Windows PC 桌面端窗口优化**：`desktop/main.cjs` 默认开启 `1400×900` 黄金办公比例（最小尺寸 `1024×680`），配合简洁中文化菜单栏与清晰亮白初始背景，启动无黑屏闪烁。
-- **全库 2.6 万文献与弹窗移动适配**：超长化学名称采用 `overflow-wrap: anywhere` 自动换行；PDF 预览弹窗与后台编辑表单采用 `90dvh` 动态高度兼容手机软键盘与浏览器栏缩放。
+- **跨平台桌面端窗口优化**：`desktop/main.cjs` 默认开启 `1400×900` 黄金办公比例（最小尺寸 `1024×680`），配合简洁中文化菜单栏与清晰亮白初始背景，启动无黑屏闪烁。
+- **全库 2.6 万文献与弹窗移动适配**：超长化学名称采用 `overflow-wrap: anywhere` 自动换行，主容器使用 `min-w-0` 与 `overflow-x: clip` 消除横向滚动条；PDF 预览弹窗采用 `88dvh` + 上下 `env(safe-area-inset-*)` 安全边距，兼容不同手机刘海与浏览器地址栏。
 - **3D 仿真视口零遮挡多端布局**：彻底取消盖在 WebGL `<canvas>` 上方的悬浮卡片与底部浮层，重构为「顶部设备信息栏 → 100% 纯净无遮挡 `<canvas>` 画布 → 部件聚焦提示条 → 底部控制栏」的正常文档流纵向结构；同时调用 `renderer.setSize(w, h, false)` 与 `min-w-0` 防止在电脑宽屏、Web 缩放或手机小屏下溢出相互遮挡，并显式开启 `touch-action: none` 单指拖拽 / 双指缩放。
 - **iOS / Android WebView 防误放大**：`src/index.css` 对 `< 640px` 输入框统一设置 `16px` 下限与去除点击高亮阴影，输入更顺滑。
 
@@ -784,4 +788,14 @@ npm run build:apk
       1. **macOS 未签名卡死**：若未传入 Apple Developer ID 证书且不设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 与 `mac.identity: null`，云端编译可能失败；且首次在 Mac 本地运行需执行一次 `sudo xattr -cr /Applications/药研智库.app` 放行；
       2. **Linux 编译 `.deb`/`.rpm` 报错 `Please specify project homepage` 或找不到 `rpmbuild`**：`electron-builder` 打包 Linux `.deb`/`.rpm` 时（`FpmTarget`）强制要求 `desktop/package.json` 必须包含有效的 `homepage` 与 `author` 字段，且 Ubuntu Runner 默认没装 `rpm` 工具，需配置好 `homepage`/`author` 并在 CI 前置步骤安装 `sudo apt-get install -y rpm` 才能一次产齐 `.AppImage`、`.deb` 与 `.rpm`；
       3. **Windows 32位老旧实验室电脑兼容**：在 `desktop/package.json` 的 `win.target` 中同时声明 `"arch": ["x64", "ia32"]` 即可在 64 位 Windows 上顺便编译出 32 位便携版与安装版 `.exe`。
+
+19. **坑 19：手机端（iPhone / Android 浏览器 / Capacitor APK）滑动到底部时，页脚按钮或最下端内容被底部菜单栏或手机手势条遮挡**
+    - **原因**：
+      1. 传统的 `pb-16`（`64px`）没有累加移动端的 **`env(safe-area-inset-bottom)`**，在带全面屏底部黑条的 iPhone 或手势导航手机上，固定底部栏总高度可达 `80px–91px`，直接把最下方的页脚和切换按钮盖住；
+      2. 使用 `min-h-screen`（`100vh`）在手机浏览器地址栏展开时高度会超出实际可视区域；
+      3. Capacitor 7 默认针对 **Android 15（API 35）** 构建，Android 15 系统会强制开启 Edge-to-Edge 沉浸模式，导致系统底部的手势条/虚拟按键直接压在 WebView 底部导航栏上。
+    - **解决**：
+      - 在 `src/App.tsx` 与 `src/index.css` 中启用 **`min-h-dvh`** + **`.pb-mobile-dock`**（`calc(5.5rem + env(safe-area-inset-bottom, 0px))`）与移动端 **`scroll-padding-bottom`**，保证任何手机滚到底部都有约 `30px` 以上纯净安全留白；
+      - 使用 `overflow-x: clip` 替代会破坏吸顶定位的 `overflow-x: hidden`；
+      - 在 `mobile/scripts/prepare-android.mjs` 自动为 API 35+ 生成 `values-v35/styles.xml` 声明 `windowOptOutEdgeToEdgeEnforcement=true`，防止 Android 15 系统栏与 App 底部菜单重叠。
 

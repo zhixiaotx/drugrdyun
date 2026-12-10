@@ -17,9 +17,9 @@ export function DrivePreviewModal({ item, onClose }: DrivePreviewModalProps) {
       role="dialog"
       aria-modal="true"
       aria-label="文献在线预览"
-      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 no-print"
+      className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6 pt-[max(0.5rem,env(safe-area-inset-top,0px))] pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] no-print"
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg w-full max-w-5xl h-[90dvh] sm:h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg w-full max-w-5xl h-[88dvh] sm:h-[85dvh] flex flex-col overflow-hidden shadow-2xl">
         <div className="px-4 sm:px-6 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="text-xs font-mono text-blue-700 dark:text-blue-400">
