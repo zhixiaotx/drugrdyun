@@ -1,0 +1,17 @@
+.git
+.github
+node_modules
+dist
+.env
+.env.*
+!.env.example
+desktop/node_modules
+desktop/app-dist
+desktop/release
+mobile/node_modules
+mobile/www
+mobile/android
+mobile/release
+*.exe
+*.apk
+*.log

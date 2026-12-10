@@ -89,7 +89,7 @@ export function HomePage({
                 <button
                   type="button"
                   onClick={() => onOpenResources({})}
-                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-950 hover:bg-blue-700 dark:hover:bg-blue-400 text-xs sm:text-sm font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-blue-700 dark:bg-blue-600 border border-blue-700 dark:border-blue-500 text-white hover:bg-blue-800 dark:hover:bg-blue-500 active:scale-[0.99] text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition-all whitespace-nowrap cursor-pointer"
                 >
                   <FileText className="w-4 h-4 shrink-0" />
                   检索 {(stats?.totalResources ?? 25998).toLocaleString()} 份全库文献

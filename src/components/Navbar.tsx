@@ -86,16 +86,16 @@ export function Navbar({
             onClick={() => handleSelect('admin')}
             className={`inline-flex items-center justify-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 min-h-[38px] sm:min-h-[40px] text-xs font-semibold rounded-lg border transition-all duration-150 whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
               activeRoute === 'admin'
-                ? 'bg-blue-700 border-blue-700 text-white shadow-sm shadow-blue-700/20'
+                ? 'bg-blue-700 border-blue-700 text-white shadow-xs'
                 : isAdminAuthenticated
-                  ? 'bg-emerald-700 border-emerald-700 text-white hover:bg-emerald-800'
-                  : 'bg-slate-900 dark:bg-slate-100 border-slate-900 dark:border-slate-100 text-white dark:text-slate-950 hover:bg-blue-700 hover:border-blue-700 dark:hover:bg-blue-400 dark:hover:border-blue-400 dark:hover:text-slate-950'
+                  ? 'bg-blue-50 dark:bg-blue-950/50 border-blue-300 dark:border-blue-700 text-blue-700 dark:text-blue-300 hover:bg-blue-100 dark:hover:bg-blue-900/60'
+                  : 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-700 dark:hover:bg-blue-950/40 dark:hover:border-blue-700 dark:hover:text-blue-300'
             }`}
           >
             {isAdminAuthenticated ? (
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
             ) : (
-              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <Lock className="w-3.5 h-3.5 shrink-0 opacity-75" />
             )}
             <span>{isAdminAuthenticated ? '后台已登录' : '管理后台'}</span>
           </button>

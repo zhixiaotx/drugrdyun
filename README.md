@@ -141,10 +141,12 @@
 │   ├── index.css                    # 全局样式表：引入 Tailwind CSS v4、刘海屏安全区类名、暗黑模式变量、iOS 16px 防自动放大及打印样式
 │   ├── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
 │   └── vite-env.d.ts                # 全局编译期常量类型声明（如 `__STATIC_ADMIN_VERIFIER__`）
+├── .dockerignore                    # Docker 构建忽略清单（排除本地依赖与客户端编译目录，不打包敏感配置）
 ├── .env.example                     # 环境变量模板文件（说明 ADMIN_USERNAME、ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
 ├── .gitignore                       # Git 忽略清单（防止把 node_modules、dist、.env 私密配置上传到 GitHub）
 ├── .npmrc                           # npm 解析策略文件（启用 legacy-peer-deps=true 防止 CI/Cloudflare 遇可选同级依赖报错）
 ├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
+├── Dockerfile                       # 全栈 Web 服务端 Docker 容器打包文件（自动发布至仓库右侧 GitHub Packages / ghcr.io）
 ├── index.html                       # 网页 HTML 骨架：设置页面标题、中文语言声明、SEO 描述与 Google 字体引用
 ├── metadata.json                    # 平台应用元信息描述文件（名称与能力声明）
 ├── netlify.toml                     # Netlify 平台自动部署配置文件（指定发布目录为 dist 并开启单页路由重写）
@@ -594,11 +596,16 @@ sudo certbot --nginx -d 你的域名.com
 1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)」**。
 2. 点击右侧 **`Run workflow`** 按钮：
    - **`build_target`**：选 `all`（同时编 Windows + Android），也可单选 `windows-only` 或 `android-only`；
-   - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页（也可手动取消勾选，此时 `publish-release` 会显示跳过，安装包依然会保留在本次任务的 Artifacts 里）。
-3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后，既可直接去仓库右侧 **Releases** 下载，也可点进本次任务左侧的 **Summary** 页面最底部 **Artifacts** 区域下载压缩包：
-   - **`windows-pc-executables`**：解压后即得便携版与安装版两个 `.exe`；
-   - **`android-apk`**：解压后即得 `.apk`。
-> **进阶快捷触发**：平时只要在本地给 Git 仓库打一个 `v` 开头的版本标签并推送（如 `git tag v1.0.1 && git push origin v1.0.1`），工作流也会全自动启动编译并发布到 GitHub Releases！
+   - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页（也可手动取消勾选，此时 `publish-release` 会显示跳过，安装包依然会保留在本次任务的 Artifacts 里）；
+   - **`publish_package`**（默认已勾选）：同时自动基于根目录 `Dockerfile` 构建全栈 Web 容器包并推送至仓库右侧 **Packages (`ghcr.io`)**。
+3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后：
+   - **Windows `.exe` 与 Android `.apk` 直装包**：直接点击仓库右侧 **Releases**（位于 Packages 上方）即可下载，也可点进本次任务 **Summary → Artifacts** 下载压缩包（`windows-pc-executables`、`android-apk`）；
+   - **全栈 Web 服务端容器包**：会自动出现在仓库右侧 **Packages** 中（`ghcr.io/你的用户名/仓库名:latest`），任何带 Docker 的云服务器 / NAS 一行命令即可拉起：
+     ```bash
+     docker run -d --name pharma-wiki -p 3000:3000 -e ADMIN_USERNAME=admin -e ADMIN_PASSCODE=你的密码 -v $(pwd)/data:/app/data ghcr.io/你的用户名/仓库名:latest
+     ```
+> **说明：Releases 与 Packages 的区别**：GitHub **Packages** 专门存放容器镜像与开发依赖包（如 Docker `ghcr.io`、npm），而用户双击即装的 **`.exe` 与 `.apk` 安装包**在 GitHub 上标准发布位置是 **Releases**。工作流现已同时打通两者！
+> **进阶快捷触发**：平时只要在本地给 Git 仓库打一个 `v` 开头的版本标签并推送（如 `git tag v1.0.1 && git push origin v1.0.1`），工作流也会全自动启动编译并同时发布 **Releases** 与 **Packages**！
 
 #### 方式 B：在自己电脑上本地打包 Windows `.exe`
 **前提条件**：一台 Windows 10/11 电脑，已安装 Node.js 20/22+。
