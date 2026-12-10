@@ -1,0 +1,166 @@
+name: 构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)
+
+on:
+  # 推送 v* 版本标签时自动编译并生成 GitHub Release
+  push:
+    tags:
+      - "v*"
+
+  # 支持在 GitHub Actions 页面随时手动一键云编译（无需本地配环境！）
+  workflow_dispatch:
+    inputs:
+      build_target:
+        description: "选择需要云编译的客户端平台"
+        required: true
+        default: "all"
+        type: choice
+        options:
+          - all
+          - windows-only
+          - android-only
+      publish_release:
+        description: "是否将产物自动发布为 GitHub Release（仅手动触发时有效）"
+        required: false
+        default: false
+        type: boolean
+      release_tag:
+        description: "Release 标签名称（例 v1.0.0，勾选发布时必填）"
+        required: false
+        default: "v1.0.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 任务 1：在 Windows 云端容器编译便携版 Portable .exe 与标准安装版 Setup .exe
+  # ---------------------------------------------------------------------------
+  build-windows-exe:
+    if: >-
+      github.event_name == 'push' ||
+      inputs.build_target == 'all' ||
+      inputs.build_target == 'windows-only'
+    runs-on: windows-latest
+    steps:
+      - name: 拉取主仓库源码
+        uses: actions/checkout@v7
+
+      - name: 配置 Node.js 24 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 安装前端依赖并构建静态包 (dist/)
+        shell: pwsh
+        run: |
+          if (Test-Path package-lock.json) {
+            npm ci --no-audit --no-fund
+          } else {
+            npm install --no-audit --no-fund --legacy-peer-deps
+          }
+          npm run build
+
+      - name: 生成应用图标并安装 Electron 打包依赖
+        shell: pwsh
+        run: |
+          npm run build:icons
+          npm --prefix desktop install --no-audit --no-fund --legacy-peer-deps
+
+      - name: 编译 Windows 便携版 (Portable) 与安装版 (NSIS Setup) .exe
+        shell: pwsh
+        run: |
+          npm --prefix desktop run build:win
+          Get-ChildItem desktop/release/*.exe
+
+      - name: 上传 Windows 便携版与安装版安装包产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: windows-pc-executables
+          path: desktop/release/*.exe
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 任务 2：在 Ubuntu 云端容器编译可直接安装到手机的 Android .apk
+  # ---------------------------------------------------------------------------
+  build-android-apk:
+    if: >-
+      github.event_name == 'push' ||
+      inputs.build_target == 'all' ||
+      inputs.build_target == 'android-only'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取主仓库源码
+        uses: actions/checkout@v7
+
+      - name: 配置 Node.js 24 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 配置 Java JDK 21 环境
+        uses: actions/setup-java@v6
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: 安装前端依赖并构建静态包 (dist/)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund --legacy-peer-deps
+          fi
+          npm run build
+
+      - name: 生成图标、初始化 Capacitor Android 并编译签名 APK
+        run: |
+          npm run build:icons
+          npm --prefix mobile install --no-audit --no-fund --legacy-peer-deps
+          npm --prefix mobile run build:apk
+          ls -lh mobile/release/*.apk
+
+      - name: 上传 Android APK 安装包产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-apk
+          path: mobile/release/*.apk
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 任务 3：推送 v* 标签或手动勾选发布时，自动生成 GitHub Release 下载页
+  # ---------------------------------------------------------------------------
+  publish-release:
+    needs: [build-windows-exe, build-android-apk]
+    if: >-
+      always() &&
+      (
+        startsWith(github.ref, 'refs/tags/v') ||
+        (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+      ) &&
+      (needs.build-windows-exe.result == 'success' || needs.build-windows-exe.result == 'skipped') &&
+      (needs.build-android-apk.result == 'success' || needs.build-android-apk.result == 'skipped')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 汇聚所有已编译安装包
+        uses: actions/download-artifact@v8
+        with:
+          path: release-bundle
+          merge-multiple: true
+
+      - name: 创建或更新 GitHub Release 并上传附件
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG_NAME="${{ inputs.release_tag }}"
+          fi
+          ls -lh release-bundle/
+          if gh release view "$TAG_NAME" >/dev/null 2>&1; then
+            gh release upload "$TAG_NAME" release-bundle/* --clobber
+          else
+            gh release create "$TAG_NAME" release-bundle/* \
+              --title "药研智库 客户端发布包 $TAG_NAME" \
+              --notes "包含 Windows PC 便携版 (Portable .exe)、标准安装版 (Setup .exe) 与 Android 手机端安装包 (.apk)，内置 25,998 份全库文献索引及 7 套 Three.js 制药三维仿真。"
+          fi

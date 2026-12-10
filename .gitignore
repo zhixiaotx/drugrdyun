@@ -6,3 +6,11 @@ coverage/
 *.log
 .env*
 !.env.example
+desktop/node_modules/
+desktop/app-dist/
+desktop/release/
+mobile/node_modules/
+mobile/www/
+mobile/android/
+mobile/release/
+

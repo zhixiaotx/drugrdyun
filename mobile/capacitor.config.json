@@ -1,0 +1,13 @@
+{
+  "appId": "org.pharmaresearch.hub",
+  "appName": "药研智库",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

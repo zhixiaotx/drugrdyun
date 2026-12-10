@@ -1,0 +1,16 @@
+{
+  "name": "pharma-research-android",
+  "version": "1.0.0",
+  "description": "药研智库 — 全球药典与制药工程数字知识平台（Android APK 移动端构建工程）",
+  "private": true,
+  "scripts": {
+    "prepare:android": "node scripts/prepare-android.mjs",
+    "sync": "node scripts/prepare-android.mjs --sync-only",
+    "build:apk": "node scripts/prepare-android.mjs && node scripts/build-apk.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.2.0",
+    "@capacitor/cli": "^7.2.0",
+    "@capacitor/core": "^7.2.0"
+  }
+}

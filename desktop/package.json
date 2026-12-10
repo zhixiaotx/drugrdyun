@@ -1,0 +1,63 @@
+{
+  "name": "pharma-research-desktop",
+  "version": "1.0.0",
+  "description": "药研智库 — 全球药典与制药工程数字知识平台（Windows 桌面端：便携版与安装版）",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "prepare:dist": "node scripts/prepare-dist.mjs",
+    "start": "npm run prepare:dist && electron .",
+    "build:win": "npm run prepare:dist && electron-builder --win nsis portable --x64",
+    "build:win:portable": "npm run prepare:dist && electron-builder --win portable --x64",
+    "build:win:setup": "npm run prepare:dist && electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "^35.2.1",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.pharmaresearch.hub",
+    "productName": "药研智库",
+    "copyright": "Copyright © 2026 药研智库开放科学平台",
+    "asar": true,
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app-dist/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "requestedExecutionLevel": "asInvoker",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "药研智库",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "artifactName": "YaoYanZhiKu-Setup-${version}-win-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "YaoYanZhiKu-Portable-${version}-win-${arch}.${ext}"
+    }
+  }
+}

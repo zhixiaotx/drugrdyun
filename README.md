@@ -1,6 +1,6 @@
 # 药研智库 — 全球药典与制药工程数字知识平台
 
-> 面向制药行业从业者（QA / QC / 生产验证 / 制剂研发 / 法规注册）及药学研究者的全栈中文数字知识枢纽。集成 **25,998 份全库药典与制药文献资源库**、**全球八大药典精编专论检索引擎**、**7 套 Three.js 互动式制药三维仿真设备实训台**、**16 项制药工程与质控计算工具**、**GMP/SOP 技术知识库**、**非覆盖式日期增量更新流水线** 与 **全功能后台管理系统**。
+> 面向制药行业从业者（QA / QC / 生产验证 / 制剂研发 / 法规注册）及药学研究者的全栈中文数字知识枢纽。集成 **25,998 份全库药典与制药文献资源库**、**全球八大药典精编专论检索引擎**、**7 套 Three.js 互动式制药三维仿真设备实训台**、**16 项制药工程与质控计算工具**、**GMP/SOP 技术知识库**、**非覆盖式日期增量更新流水线**、**全功能后台管理系统**，并支持一键构建 **Windows PC 便携版 / 安装版（`.exe`）** 与 **Android 手机客户端（`.apk`）**。
 
 ---
 
@@ -19,6 +19,7 @@
    - [7.4 Netlify 部署](#74-netlify-部署)
    - [7.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#75-独立云服务器--vps-全栈部署推荐生产环境)
    - [7.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#76-传统虚拟主机部署宝塔面板--cpanel--ftp)
+   - [7.7 Windows PC 桌面端（便携版 / 安装版 .exe）与 Android 手机端（.apk）打包教程](#77-windows-pc-桌面端便携版--安装版-exe与-android-手机端apk打包教程)
 8. [移动端与多设备适配特性](#8-移动端与多设备适配特性)
 9. [编程与部署常见踩坑与排错指南](#9-编程与部署常见踩坑与排错指南)
 
@@ -35,6 +36,7 @@
 | **GMP / SOP 技术知识库** | 覆盖 QA（BMR/CAPA/QMS/APR）、QC（天平/溶出仪/UV校准）、微生物（USP &lt;61&gt;/&lt;62&gt;/&lt;71&gt;/&lt;85&gt;/&lt;51&gt;）、验证管理（VMP/HVAC/清洁验证 PDE/CSV GAMP5）、色谱分析（HPLC/C18维护/ALCOA+）、生产洁净与法规指南（ICH Q12/OEB 分级）。 | SOP 模板查阅、员工 GMP 培训、合规审计准备 |
 | **后台管理系统** | 服务端 `scrypt` 加密鉴权（支持首次页面初始化密码）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
 | **专论申请与反馈中心** | 免责声明、平台收录范围说明、在线提交新增药典品种或技术咨询工单至后台受理队列。 | 用户提交缺失品种或反馈意见 |
+| **桌面端与移动端离线安装包** | 基于 **Electron 35** 与 **Capacitor 7** 独立子工程构建：输出 **Windows 便携版（Portable `.exe`）**、**Windows 标准安装版（NSIS Setup `.exe`）** 与 **Android 安装包（`.apk`）**，均内置 25,998 份全库文献索引与 7 套 3D 制药仿真实验室，断网也能正常检索与演练。 | 内网车间离线电脑、无网实验室平板、手机端随身查阅 |
 
 ---
 
@@ -62,16 +64,38 @@
 .
 ├── .github/
 │   └── workflows/
-│       └── deploy.yml               # GitHub Actions 工作流：月末(28–31日)00:00:00定时唤醒执行 scripts + 可手动启停 + 相对路径推 gh-pages 部署
+│       ├── build-apps.yml           # 客户端云打包工作流：零本地环境在 GitHub 云端一键编译 Windows 便携/安装版 .exe 与 Android .apk
+│       └── deploy.yml               # GitHub Actions 网页工作流：月末(28–31日)00:00:00定时唤醒执行 scripts + 可手动启停 + 相对路径推 gh-pages 部署
 ├── data/                            # 【后端核心数据目录】永远保留历史日期快照，不覆盖源文件
 │   ├── pharma-db.json               # 服务端核心业务库（精编专论 / SOP 文章 / 计算器配置 / 审计日志 / 工单 / 管理员哈希）
 │   ├── pharma-resources.json        # 已清洗脱敏的全站 25,998 条数字文献基准源文件（约 9.1 MB）
 │   └── resources-manifest.json      # （增量更新后自动生成）记录当前生效的带日期快照文件名与更新历史
+├── desktop/                         # 【Windows PC 桌面端独立子工程】与网页端依赖完全隔离，防止污染 Cloudflare/Vercel 构建
+│   ├── .npmrc                       # 桌面端 npm 策略配置（legacy-peer-deps=true）
+│   ├── assets/
+│   │   ├── icon.ico                 # Windows 多尺寸应用图标（由 scripts/generate-app-icons.mjs 自动生成）
+│   │   └── icon.png                 # 桌面端 512×512 PNG 应用图标
+│   ├── scripts/
+│   │   └── prepare-dist.mjs         # 打包前置脚本：将根目录构建好的 dist/ 同步拷贝到 desktop/app-dist/
+│   ├── main.cjs                     # Electron 主进程：内嵌 127.0.0.1 本地静态服务器（彻底规避 file:// 跨域）、开启 WebGL 3D 与中文菜单
+│   ├── package.json                 # Electron + electron-builder 配置：定义便携版 (Portable) 与向导安装版 (NSIS Setup) .exe 打包规则
+│   └── preload.cjs                  # Electron 预加载安全桥接脚本：通过 contextBridge 暴露受控桌面端能力标识
+├── mobile/                          # 【Android 手机端独立子工程】基于 Capacitor 7，与网页端依赖完全隔离
+│   ├── .npmrc                       # 移动端 npm 策略配置（legacy-peer-deps=true）
+│   ├── assets/
+│   │   ├── icon.png                 # Android 主图标源文件（512×512 PNG）
+│   │   └── mipmap-*/ic_launcher.png # Android 各分辨率桌面启动图标（mdpi / hdpi / xhdpi / xxhdpi / xxxhdpi）
+│   ├── scripts/
+│   │   ├── build-apk.mjs            # 自动识别签名密钥并调用 Gradle 编译可直接安装到手机的 .apk（产物输出至 mobile/release/）
+│   │   └── prepare-android.mjs      # 同步 dist/ -> mobile/www/、初始化 Capacitor Android 原生工程并写入中文名称与 WebGL 加速配置
+│   ├── capacitor.config.json        # Capacitor 配置文件（应用包名 org.pharmaresearch.hub、中文名“药研智库”、HTTPS 本地容器协议）
+│   └── package.json                 # Capacitor Core / CLI / Android 依赖清单与一键编译脚本
 ├── public/
 │   └── data/
-│       └── pharma-resources.json    # 纯静态打包副本（npm run build 时自动拷贝进 dist/data/，供 GitHub Pages 等使用）
+│       └── pharma-resources.json    # 纯静态打包副本（npm run build 时自动拷贝进 dist/data/，供 GitHub Pages/桌面端/手机端离线使用）
 ├── scripts/
 │   ├── build_links8.py              # Python 离线制表脚本：把采集明细与专论汇总为 8 列 Excel 与 Markdown 文档
+│   ├── generate-app-icons.mjs       # 零依赖 Node 图标生成器：纯代码绘制并生成 Windows .ico 与 Android 全套 mipmap PNG 图标
 │   └── incremental-update.mjs       # Node.js 非覆盖式日期增量更新脚本：先复制原文件加日期后缀，再增量合并清洗
 ├── server/
 │   ├── db.ts                        # 业务数据库读写器（原子写入防损坏）、scrypt 密码加密验证、首页统计计算
@@ -115,6 +139,7 @@
 │   └── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
 ├── .env.example                     # 环境变量模板文件（说明 ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
 ├── .gitignore                       # Git 忽略清单（防止把 node_modules、dist、.env 私密配置上传到 GitHub）
+├── .npmrc                           # npm 解析策略文件（启用 legacy-peer-deps=true 防止 CI/Cloudflare 遇可选同级依赖报错）
 ├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
 ├── index.html                       # 网页 HTML 骨架：设置页面标题、中文语言声明、SEO 描述与 Google 字体引用
 ├── metadata.json                    # 平台应用元信息描述文件（名称与能力声明）
@@ -166,6 +191,11 @@ npm run dev
 | `npm run lint` | 运行 `tsc --noEmit` 检查全项目是否有 TypeScript 类型或语法错误 |
 | `npm run start` | 以生产模式运行 `server.ts`（需先执行 `npm run build` 生成 `dist/`） |
 | `npm run sync:data` | 执行非覆盖式日期增量数据更新脚本（先复制原文件并加日期后缀，再增量合并去重） |
+| `npm run build:icons` | 自动重新生成 Windows（`.ico`）与 Android 全分辨率应用图标 |
+| `npm run build:win` | 本地构建前端并同时打包 **Windows 便携版** + **安装版 `.exe`**（输出到 `desktop/release/`） |
+| `npm run build:win:portable` | 仅打包 **Windows 便携版 `.exe`**（单文件绿色免安装，直接双击运行） |
+| `npm run build:win:setup` | 仅打包 **Windows 安装版 `.exe`**（支持自定义安装路径与创建桌面快捷方式） |
+| `npm run build:apk` | 本地构建前端、同步 Capacitor Android 工程并编译 **Android `.apk`**（输出到 `mobile/release/`） |
 
 ---
 
@@ -445,6 +475,68 @@ sudo certbot --nginx -d 你的域名.com
 
 ---
 
+### 7.7 Windows PC 桌面端（便携版 / 安装版 `.exe`）与 Android 手机端（`.apk`）打包教程
+
+本项目已为客户端离线运行做好完全隔离的子工程设计（`desktop/` 与 `mobile/` 独立管理依赖，不会影响网页端部署速度），并提供 **云端零环境一键构建（最推荐小白）** 与 **本地命令行手动编译** 两种方式。
+
+#### 方式 A：GitHub Actions 零环境云端一键编译下载（最简单，电脑不用装 Android Studio！）
+项目内置 **`.github/workflows/build-apps.yml`**，可直接在 GitHub 免费云端服务器上自动生成三个可直接安装使用的文件：
+- `YaoYanZhiKu-Portable-1.0.0-win-x64.exe`（**Windows 便携版**：单文件免安装，拷到 U 盘插上任何 Windows 10/11 电脑双击即用）
+- `YaoYanZhiKu-Setup-1.0.0-win-x64.exe`（**Windows 安装版**：经典中文安装向导，支持自选安装路径、创建桌面与开始菜单图标、支持控制面板卸载）
+- `YaoYanZhiKu-Android-v1.0.0.apk`（**Android 手机安装包**：内置 25,998 份全库文献索引与 3D 实验室，手机下载后直接点开安装）
+
+**操作步骤**：
+1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)」**。
+2. 点击右侧 **`Run workflow`** 按钮：
+   - **`build_target`**：选 `all`（同时编 Windows + Android），也可单选 `windows-only` 或 `android-only`；
+   - **`publish_release`**（可选）：若勾选 `true` 并填写 `release_tag`（如 `v1.0.0`），编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页。
+3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后，点进本次任务详情页最底部的 **Artifacts** 区域即可下载压缩包：
+   - **`windows-pc-executables`**：解压后即得便携版与安装版两个 `.exe`；
+   - **`android-apk`**：解压后即得 `.apk`。
+> **进阶快捷触发**：平时只要在本地给 Git 仓库打一个 `v` 开头的版本标签并推送（如 `git tag v1.0.1 && git push origin v1.0.1`），工作流也会全自动启动编译并发布到 GitHub Releases！
+
+#### 方式 B：在自己电脑上本地打包 Windows `.exe`
+**前提条件**：一台 Windows 10/11 电脑，已安装 Node.js 20/22+。
+```bash
+# 1. 首次使用前安装根目录依赖并生成图标（若尚未执行过）
+npm install
+npm run build:icons
+
+# 2. 同时打包【Windows 便携版 + 安装版】两个 .exe（推荐）
+npm run build:win
+
+# 或者按需只打包某一个版本：
+npm run build:win:portable   # 仅生成便携版 .exe
+npm run build:win:setup      # 仅生成向导安装版 .exe
+```
+> 打包完成后，成品位于 **`desktop/release/`** 目录。若国内下载 Electron 内核缓慢，可先在终端设置镜像再跑命令：
+> - PowerShell：`$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"`
+
+#### 方式 C：在自己电脑上本地编译 Android `.apk`
+**前提条件**：电脑需安装 **Java JDK 21** 与 **Android SDK（API 35+，可通过 Android Studio 一键装好）**，并设置环境变量 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）。
+```bash
+# 1. 首次使用前生成图标
+npm run build:icons
+
+# 2. 一键打包前端 + 同步原生 Android 工程 + 生成可安装 APK
+npm run build:apk
+```
+> 打包完成后，成品位于 **`mobile/release/YaoYanZhiKu-Android-v1.0.0.apk`**，通过微信/数据线传到手机即可直接安装（手机首次安装需允许“安装未知来源应用”）。
+
+#### 进阶：配置正式发布签名（用于上架应用商店或长期覆盖升级）
+默认情况下，未检测到签名证书时脚本会自动执行 `assembleDebug` 生成已带调试签名的可安装 APK（防止手机提示“未签名无法解析安装包”）。如果你要发布正式签名版：
+1. 生成一次专属签名密钥库（记住密码并妥善备份，切勿上传到 Git）：
+   ```bash
+   keytool -genkey -v -keystore yaoyanzhiku-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias yaoyanzhiku
+   ```
+2. 编译前设置以下环境变量（或在 GitHub Secrets / 本地终端导出），`mobile/scripts/build-apk.mjs` 会自动切换到 `assembleRelease` 并使用 `apksigner` / `jarsigner` 完成签名：
+   - `ANDROID_KEYSTORE_PATH`（`.jks` 文件路径）
+   - `ANDROID_KEYSTORE_PASSWORD`（密钥库密码）
+   - `ANDROID_KEY_ALIAS`（别名，如 `yaoyanzhiku`）
+   - `ANDROID_KEY_PASSWORD`（别名密码，默认同密钥库密码）
+
+---
+
 ## 8. 移动端与多设备适配特性
 
 本项目已针对手机（`360px`–`430px`）、平板（`768px`–`1024px`）与桌面宽屏（`1280px`–`1440px+`）进行专门适配优化：
@@ -506,3 +598,16 @@ sudo certbot --nginx -d 你的域名.com
     - **React 19 依赖冲突**：部分旧版 `@react-three/fiber` 声明仅兼容 React 18，在 React 19 下会报错；本项目直接使用原生 **`three`** + `OrbitControls` 挂载在独立 `ref` 容器中，完全兼容 React 19。
     - **外部模型与 HDRI 404 坑**：若三维组件依赖外部 `.glb`/`.hdr` 文件，部署到 GitHub Pages 子目录极其容易路径丢失且加载缓慢；本项目在 `src/simulations/` 中采用 `RoomEnvironment` 程序化光照与纯代码 PBR 几何建造全部 7 台仪器，**零外部网络文件请求**。
     - **软件渲染卡死浏览器**：在云服务器 headless 或老旧核显设备（如 `SwiftShader` / `llvmpipe`）下满帧跑 `requestAnimationFrame` 会占满主线程；`src/simulations/threeHelpers.ts` 自动探测渲染器并在软件渲染模式下切换为 `afterDraw` 同步栅栏节流，确保操作丝滑不卡顿。
+
+12. **坑 12：GitHub Actions 在 `build-and-push-gh-pages` 阶段报错 `Process completed with exit code 1` 或出现 `Node.js 20 is deprecated` 警告**
+    - **依赖冲突原因 (`exit code 1`)**：若 `package.json` 中的 `esbuild`（如旧版 `^0.25.0`）低于最新版 Vite 8（需 `^0.27.0 || ^0.28.0`）的可选同级依赖声明，云端 `npm install` 会报 `ERESOLVE` 退出码 `1`。现已将 `esbuild` 升级至 `^0.27.0`，并添加 `.npmrc`（`legacy-peer-deps=true`）与 `--legacy-peer-deps` 保底。
+    - **Node.js 20 弃用警告**：GitHub Actions 已强制将默认运行环境切换为 Node 24，旧版 `actions/checkout@v4`、`actions/setup-node@v4`、`peaceiris/actions-gh-pages@v4` 会触发弃用警告甚至失败。`.github/workflows/deploy.yml` 与 `build-apps.yml` 已全部升级至原生支持 Node 24 的 **`actions/checkout@v7`、`actions/setup-node@v7`、`actions/configure-pages@v6`、`actions/upload-pages-artifact@v5`、`actions/deploy-pages@v5`、`actions/setup-java@v6`、`actions/upload-artifact@v7`、`actions/download-artifact@v8`**，并用原生 `git push` 推送 `gh-pages` 分支彻底移除第三方 Node 20 动作依赖。
+
+13. **坑 13：Electron 打包 Windows `.exe` 如果直接用 `win.loadFile('dist/index.html')`，打开后 25,998 条资源文库为空且控制台报 `file://` CORS 错误**
+    - **原因**：Chromium 出于安全限制，不允许 `file://` 协议下的网页调用 `fetch('./data/pharma-resources.json')` 或挂载复杂本地模块。
+    - **解决**：`desktop/main.cjs` 在应用启动时自动在本地 `127.0.0.1` 随机空闲端口启动一个极轻量的嵌入式只读 HTTP 静态服务来托管 `app-dist/`，使前端通过标准 `http://127.0.0.1:<port>/` 加载页面、`./data/pharma-resources.json` 与 Three.js 3D 场景，完全零跨域且 100% 离线可用；且对 `/api/*` 请求明确返回 404，让前端无缝走纯静态增量模式。
+
+14. **坑 14：Android 打包如果直接跑 `gradlew assembleRelease` 却不配签名证书，生成的 APK 在手机上会提示“安装包已损坏 / 无法解析”；另外把 Electron 放进根目录会导致网页端部署超时**
+    - **Android 未签名包陷阱**：Android 系统严禁安装未签名的 `*-release-unsigned.apk`。因此 `mobile/scripts/build-apk.mjs` 做了智能切换：检测到签名密钥环境变量时才跑正式签名发布包；否则自动走 `assembleDebug`（自带 Android 标准调试签名），确保无论是 GitHub Actions 还是新手本地编出来的 APK 传到手机就能直接安装；同时 `mobile/scripts/prepare-android.mjs` 会自动给 `AndroidManifest.xml` 注入 `android:hardwareAccelerated="true"`，保证手机 GPU 流畅渲染 7 套 WebGL 三维仿真设备。
+    - **依赖隔离原因**：Electron 会额外下载约 150MB 二进制内核，如果写进根目录 `package.json`，会导致 Vercel / Cloudflare Pages / GitHub Pages 网页构建慢且易超限。把桌面端放在 `desktop/`、安卓端放在 `mobile/` 后，Web 端与客户端完全互不干扰。
+
