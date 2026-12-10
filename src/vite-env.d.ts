@@ -7,3 +7,6 @@ interface StaticAdminVerifier {
 }
 
 declare const __STATIC_ADMIN_VERIFIER__: StaticAdminVerifier;
+declare const __APP_VERSION__: string;
+declare const __BUILD_TIME__: string;
+

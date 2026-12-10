@@ -46,13 +46,18 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 pt-safe bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-12 sm:h-16 flex items-center justify-between gap-3 sm:gap-8">
-        {/* Zone 1: Single-line Wordmark */}
+        {/* Zone 1: Unified Brand Logo + Wordmark */}
         <button
           type="button"
           onClick={() => handleSelect('home')}
-          className="text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-sm py-1"
+          className="inline-flex items-center gap-2 sm:gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-950 dark:text-slate-100 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded-md py-1"
         >
-          药研智库
+          <img
+            src="./logo.png"
+            alt="药研智库 Logo"
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg shrink-0 object-contain"
+          />
+          <span>药研智库</span>
         </button>
 
         {/* Zone 2: Responsive single-line navigation links */}

@@ -45,17 +45,49 @@ if (fs.existsSync(stringsXmlPath)) {
   fs.writeFileSync(stringsXmlPath, xml, 'utf8');
 }
 
+// 关键：移除 Capacitor 默认生成的自适应向量图标 XML，避免 Android 8+ 覆盖我们与电脑端一致的高清 PNG 图标
+fs.rmSync(path.join(resDir, 'mipmap-anydpi-v26'), { recursive: true, force: true });
+fs.rmSync(path.join(resDir, 'drawable', 'ic_launcher_background.xml'), { force: true });
+fs.rmSync(path.join(resDir, 'drawable-v24', 'ic_launcher_foreground.xml'), { force: true });
+
 const mipmaps = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
 for (const folder of mipmaps) {
   const srcIcon = path.join(mobileRoot, 'assets', folder, 'ic_launcher.png');
   const dstDir = path.join(resDir, folder);
-  if (fs.existsSync(srcIcon) && fs.existsSync(dstDir)) {
+  if (fs.existsSync(srcIcon)) {
+    fs.mkdirSync(dstDir, { recursive: true });
     fs.copyFileSync(srcIcon, path.join(dstDir, 'ic_launcher.png'));
     fs.copyFileSync(srcIcon, path.join(dstDir, 'ic_launcher_round.png'));
   }
 }
 
-console.log('4/4 优化 AndroidManifest.xml（开启 WebGL 硬件加速与键盘自适应）...');
+console.log('4/4 优化 AndroidManifest.xml（开启 WebGL 硬件加速、键盘自适应与同步版本号）...');
+const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+const mobilePkgPath = path.join(mobileRoot, 'package.json');
+const mobilePkg = JSON.parse(fs.readFileSync(mobilePkgPath, 'utf8'));
+const rawVer = (process.env.APP_VERSION || rootPkg.version || mobilePkg.version || '1.0.0')
+  .trim()
+  .replace(/^v/i, '')
+  .split(/[+-]/)[0];
+const resolvedVer = /^\d+\.\d+\.\d+$/.test(rawVer) ? rawVer : '1.0.0';
+const [vMaj, vMin, vPat] = resolvedVer.split('.').map(Number);
+const androidVersionCode = Math.max(1, vMaj * 1000000 + vMin * 10000 + vPat);
+
+if (mobilePkg.version !== resolvedVer) {
+  mobilePkg.version = resolvedVer;
+  fs.writeFileSync(mobilePkgPath, JSON.stringify(mobilePkg, null, 2) + '\n', 'utf8');
+}
+
+const appGradlePath = path.join(androidDir, 'app', 'build.gradle');
+if (fs.existsSync(appGradlePath)) {
+  let gradle = fs.readFileSync(appGradlePath, 'utf8');
+  gradle = gradle
+    .replace(/versionCode\s+\d+/, `versionCode ${androidVersionCode}`)
+    .replace(/versionName\s+["'][^"']*["']/, `versionName "${resolvedVer}"`);
+  fs.writeFileSync(appGradlePath, gradle, 'utf8');
+  console.log(`Android Gradle 版本已同步为: versionName=${resolvedVer}, versionCode=${androidVersionCode}`);
+}
+
 const manifestPath = path.join(androidDir, 'app', 'src', 'main', 'AndroidManifest.xml');
 if (fs.existsSync(manifestPath)) {
   let manifest = fs.readFileSync(manifestPath, 'utf8');
@@ -74,4 +106,5 @@ if (fs.existsSync(manifestPath)) {
   fs.writeFileSync(manifestPath, manifest, 'utf8');
 }
 
-console.log('Android 工程准备就绪！可运行 npm run build:apk 进行 Gradle 打包。');
+console.log(`Android 工程准备就绪 (v${resolvedVer})！可运行 npm run build:apk 进行 Gradle 打包。`);
+

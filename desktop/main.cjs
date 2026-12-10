@@ -243,7 +243,7 @@ async function handleDesktopAuthApi(req, res, relPath) {
     }
     if (envCreds.hasEnvPasscode) {
       const ok =
-        timingSafeTextMatch(username, envCreds.username) &&
+        timingSafeTextMatch(username.toLowerCase(), envCreds.username.toLowerCase()) &&
         timingSafeTextMatch(password, envCreds.passcode);
       if (!ok) {
         sendJson(res, 401, { error: '管理员账号或密码不正确。' });
@@ -254,7 +254,7 @@ async function handleDesktopAuthApi(req, res, relPath) {
     }
     if (saved) {
       const ok =
-        timingSafeTextMatch(username, saved.username) &&
+        timingSafeTextMatch(username.toLowerCase(), saved.username.toLowerCase()) &&
         verifyPassword(password, saved.credentialHash);
       if (!ok) {
         sendJson(res, 401, { error: '管理员账号或密码不正确。' });
@@ -322,6 +322,21 @@ function startStaticServer(distDir) {
 
 function buildChineseMenu(win, baseUrl) {
   const template = [
+    ...(process.platform === 'darwin'
+      ? [
+          {
+            label: '药研智库',
+            submenu: [
+              { label: `关于 药研智库 v${app.getVersion()}`, role: 'about' },
+              { type: 'separator' },
+              { label: '隐藏应用', role: 'hide' },
+              { label: '隐藏其他', role: 'hideOthers' },
+              { type: 'separator' },
+              { label: '退出软件', role: 'quit' },
+            ],
+          },
+        ]
+      : []),
     {
       label: '文件',
       submenu: [
@@ -363,6 +378,11 @@ function buildChineseMenu(win, baseUrl) {
           accelerator: 'F12',
           click: () => win.webContents.toggleDevTools(),
         },
+        { type: 'separator' },
+        {
+          label: `当前版本：v${app.getVersion()}`,
+          enabled: false,
+        },
       ],
     },
   ];
@@ -380,7 +400,7 @@ async function createWindow() {
     height: 900,
     minWidth: 1024,
     minHeight: 680,
-    title: '药研智库 — 全球药典与制药工程数字知识平台',
+    title: `药研智库 v${app.getVersion()} — 全球药典与制药工程数字知识平台`,
     icon: path.join(__dirname, 'assets', 'icon.png'),
     backgroundColor: '#f8fafc',
     autoHideMenuBar: false,

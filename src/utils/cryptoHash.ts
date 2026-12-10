@@ -104,7 +104,7 @@ export function generateSaltHex(bytesLen = 16): string {
 }
 
 export function computeCredentialDigest(salt: string, username: string, password: string): string {
-  return sha256Hex(`${salt}:${username.trim()}:${password}`);
+  return sha256Hex(`${salt}:${username.trim().toLowerCase()}:${password}`);
 }
 
 export function timingSafeHexMatch(a: string, b: string): boolean {

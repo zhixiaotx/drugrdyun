@@ -27,6 +27,13 @@ if (!isWin) {
 
 fs.mkdirSync(releaseDir, { recursive: true });
 
+const mobilePkg = JSON.parse(fs.readFileSync(path.join(mobileRoot, 'package.json'), 'utf8'));
+const rawVer = (process.env.APP_VERSION || mobilePkg.version || '1.0.0')
+  .trim()
+  .replace(/^v/i, '')
+  .split(/[+-]/)[0];
+const appVersion = /^\d+\.\d+\.\d+$/.test(rawVer) ? rawVer : '1.0.0';
+
 // 默认编译直接签名可安装的 Debug APK；如配置了正式签名库则编译并签名 Release APK
 const hasKeystore =
   Boolean(process.env.ANDROID_KEYSTORE_PATH && fs.existsSync(process.env.ANDROID_KEYSTORE_PATH)) &&
@@ -34,7 +41,7 @@ const hasKeystore =
   Boolean(process.env.ANDROID_KEY_ALIAS);
 
 if (hasKeystore) {
-  console.log('检测到正式签名证书，正在构建正式发布版 Release APK...');
+  console.log(`检测到正式签名证书，正在构建正式发布版 Release APK (v${appVersion})...`);
   execSync(`${gradlew} assembleRelease --no-daemon`, { cwd: androidDir, stdio: 'inherit' });
   const unsignedApk = path.join(
     androidDir,
@@ -45,14 +52,14 @@ if (hasKeystore) {
     'release',
     'app-release-unsigned.apk'
   );
-  const signedApk = path.join(releaseDir, 'YaoYanZhiKu-Android-v1.0.0-release.apk');
+  const signedApk = path.join(releaseDir, `YaoYanZhiKu-Android-v${appVersion}-release.apk`);
   execSync(
     `jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore "${process.env.ANDROID_KEYSTORE_PATH}" -storepass "${process.env.ANDROID_KEYSTORE_PASS}" -signedjar "${signedApk}" "${unsignedApk}" "${process.env.ANDROID_KEY_ALIAS}"`,
     { stdio: 'inherit' }
   );
   console.log(`已输出正式签名 APK: ${signedApk}`);
 } else {
-  console.log('正在构建带通用测试签名的可安装 Android APK (assembleDebug)...');
+  console.log(`正在构建带通用测试签名的可安装 Android APK (v${appVersion}, assembleDebug)...`);
   execSync(`${gradlew} assembleDebug --no-daemon`, { cwd: androidDir, stdio: 'inherit' });
   const debugApk = path.join(
     androidDir,
@@ -67,7 +74,8 @@ if (hasKeystore) {
     console.error('未找到生成的 app-debug.apk，请检查 Gradle 输出日志。');
     process.exit(1);
   }
-  const outApk = path.join(releaseDir, 'YaoYanZhiKu-Android-v1.0.0.apk');
+  const outApk = path.join(releaseDir, `YaoYanZhiKu-Android-v${appVersion}.apk`);
   fs.copyFileSync(debugApk, outApk);
   console.log(`已输出可直接安装的 Android APK: ${outApk}`);
 }
+

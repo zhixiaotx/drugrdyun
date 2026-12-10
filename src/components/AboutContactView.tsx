@@ -43,9 +43,14 @@ export function AboutContactView() {
         {/* Left Mission & Disclaimer */}
         <div className="lg:col-span-6 space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 sm:p-8 space-y-5">
-            <h1 className="text-2xl font-bold text-slate-950 dark:text-white">
-              关于药研智库平台
-            </h1>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h1 className="text-2xl font-bold text-slate-950 dark:text-white">
+                关于药研智库平台
+              </h1>
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                版本 v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0'} · {typeof __BUILD_TIME__ !== 'undefined' ? __BUILD_TIME__ : ''}
+              </span>
+            </div>
             <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               药研智库致力于为医药院校师生、药品研发工程师、质量保证（QA）、质量控制（QC）及生产验证团队提供免费、开放、高精度的药典检索、工艺工程计算及 GMP 合规标准参考。
             </p>

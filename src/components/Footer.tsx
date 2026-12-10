@@ -14,6 +14,9 @@ export function Footer({ darkMode, onToggleDark, onNavigate }: FooterProps) {
         <div className="space-y-1">
           <div className="font-semibold text-slate-900 dark:text-slate-100">
             药研智库 · 全球药典检索与制药工程数字知识平台
+            <span className="ml-2 text-[11px] font-mono font-normal text-slate-400 dark:text-slate-500">
+              v{typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.0.0'}
+            </span>
           </div>
           <div className="leading-relaxed">
             非营利药学教育与 GMP 合规技术参考库 · 涵盖 ChP / USP-NF / EP / BP / JP / IP / IPh / GHP

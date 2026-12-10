@@ -227,13 +227,13 @@ async function startServer() {
     let verifiedUsername = username;
     if (envPasscode.length > 0) {
       valid =
-        timingSafeStringMatch(username, envUsername) &&
+        timingSafeStringMatch(username.toLowerCase(), envUsername.toLowerCase()) &&
         timingSafeStringMatch(password, envPasscode);
       verifiedUsername = envUsername;
     } else if (db.adminCredentialHash) {
       const savedUsername = db.adminUsername?.trim() || process.env.ADMIN_USERNAME?.trim() || 'admin';
       valid =
-        timingSafeStringMatch(username, savedUsername) &&
+        timingSafeStringMatch(username.toLowerCase(), savedUsername.toLowerCase()) &&
         verifyPassword(password, db.adminCredentialHash);
       verifiedUsername = savedUsername;
     } else {

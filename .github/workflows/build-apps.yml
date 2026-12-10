@@ -1,4 +1,4 @@
-name: 构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)
+name: 构建全平台客户端 (Windows 64/32位 .exe · macOS .dmg/.zip · Linux .AppImage/.deb/.rpm · Android .apk)
 
 on:
   # 推送 v* 版本标签时自动编译并生成 GitHub Release
@@ -16,7 +16,10 @@ on:
         type: choice
         options:
           - all
+          - desktop-all
           - windows-only
+          - macos-only
+          - linux-only
           - android-only
       publish_release:
         description: "是否将产物自动发布为 GitHub Release（默认开启，也可取消勾选仅保留 Artifacts）"
@@ -24,9 +27,9 @@ on:
         default: true
         type: boolean
       release_tag:
-        description: "Release 标签名称（例 v1.0.0，勾选发布时生效）"
+        description: "Release 版本标签（默认 auto 按 v1.0.<构建号> 自动递增；也可手动填如 v1.2.0）"
         required: false
-        default: "v1.0.0"
+        default: "auto"
         type: string
       publish_package:
         description: "是否自动推送全栈 Web 容器包到仓库右侧 GitHub Packages (ghcr.io)"
@@ -40,12 +43,37 @@ permissions:
 
 jobs:
   # ---------------------------------------------------------------------------
-  # 任务 1：在 Windows 云端容器编译便携版 Portable .exe 与标准安装版 Setup .exe
+  # 前置任务：统一解析并递增本次构建版本号（Web / Windows / macOS / Linux / Android / Release / Package 共用）
+  # ---------------------------------------------------------------------------
+  prepare-version:
+    runs-on: ubuntu-latest
+    outputs:
+      app_version: ${{ steps.ver.outputs.app_version }}
+      release_tag: ${{ steps.ver.outputs.release_tag }}
+      android_version_code: ${{ steps.ver.outputs.android_version_code }}
+    steps:
+      - name: 拉取主仓库源码
+        uses: actions/checkout@v7
+
+      - name: 配置 Node.js 24 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 生成本次构建版本号
+        id: ver
+        run: |
+          node scripts/sync-version.mjs --resolve-ci --tag "${{ inputs.release_tag }}" --run-number "${{ github.run_number }}" --github-output
+
+  # ---------------------------------------------------------------------------
+  # 任务 1：Windows 64位 (x64) & 32位 (ia32) 便携版 + 安装版 .exe
   # ---------------------------------------------------------------------------
   build-windows-exe:
+    needs: [prepare-version]
     if: >-
       github.event_name == 'push' ||
       inputs.build_target == 'all' ||
+      inputs.build_target == 'desktop-all' ||
       inputs.build_target == 'windows-only'
     runs-on: windows-latest
     steps:
@@ -60,8 +88,9 @@ jobs:
       - name: 安装前端依赖并构建静态包 (dist/)
         shell: pwsh
         env:
-          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || '' }}
-          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || '' }}
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || vars.VITE_ADMIN_USERNAME || secrets.VITE_ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || vars.ADMIN_PASSCODE || secrets.VITE_ADMIN_PASSCODE || vars.VITE_ADMIN_PASSCODE || '' }}
         run: |
           if (Test-Path package-lock.json) {
             npm ci --no-audit --no-fund
@@ -76,13 +105,15 @@ jobs:
           npm run build:icons
           npm --prefix desktop install --no-audit --no-fund --legacy-peer-deps
 
-      - name: 编译 Windows 便携版 (Portable) 与安装版 (NSIS Setup) .exe
+      - name: 编译 Windows 64位 (x64) 与 32位 (ia32) 便携版/安装版 .exe
         shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
         run: |
           npm --prefix desktop run build:win
           Get-ChildItem desktop/release/*.exe
 
-      - name: 上传 Windows 便携版与安装版安装包产物
+      - name: 上传 Windows 64位/32位 便携版与安装版产物
         uses: actions/upload-artifact@v7
         with:
           name: windows-pc-executables
@@ -90,9 +121,125 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # 任务 2：在 Ubuntu 云端容器编译可直接安装到手机的 Android .apk
+  # 任务 2：苹果 macOS (.dmg & .zip，兼容 Apple Silicon M系列 arm64 与 Intel x64)
+  # ---------------------------------------------------------------------------
+  build-macos-app:
+    needs: [prepare-version]
+    if: >-
+      github.event_name == 'push' ||
+      inputs.build_target == 'all' ||
+      inputs.build_target == 'desktop-all' ||
+      inputs.build_target == 'macos-only'
+    runs-on: macos-latest
+    steps:
+      - name: 拉取主仓库源码
+        uses: actions/checkout@v7
+
+      - name: 配置 Node.js 24 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 安装前端依赖并构建静态包 (dist/)
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || vars.VITE_ADMIN_USERNAME || secrets.VITE_ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || vars.ADMIN_PASSCODE || secrets.VITE_ADMIN_PASSCODE || vars.VITE_ADMIN_PASSCODE || '' }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund --legacy-peer-deps
+          fi
+          npm run build
+
+      - name: 生成应用图标并安装 Electron 打包依赖
+        run: |
+          npm run build:icons
+          npm --prefix desktop install --no-audit --no-fund --legacy-peer-deps
+
+      - name: 编译 macOS (arm64 + x64) .dmg 与 .zip
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm --prefix desktop run build:mac
+          ls -lh desktop/release/*.dmg desktop/release/*.zip
+
+      - name: 上传 macOS 安装包产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: macos-apple-apps
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.zip
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 任务 3：Linux 系统 (.AppImage 便携通用包 / .deb Debian/Ubuntu / .rpm Fedora/RHEL)
+  # ---------------------------------------------------------------------------
+  build-linux-pkg:
+    needs: [prepare-version]
+    if: >-
+      github.event_name == 'push' ||
+      inputs.build_target == 'all' ||
+      inputs.build_target == 'desktop-all' ||
+      inputs.build_target == 'linux-only'
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取主仓库源码
+        uses: actions/checkout@v7
+
+      - name: 安装 Linux rpm 打包工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq rpm
+
+      - name: 配置 Node.js 24 环境
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: 安装前端依赖并构建静态包 (dist/)
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || vars.VITE_ADMIN_USERNAME || secrets.VITE_ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || vars.ADMIN_PASSCODE || secrets.VITE_ADMIN_PASSCODE || vars.VITE_ADMIN_PASSCODE || '' }}
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund --legacy-peer-deps
+          fi
+          npm run build
+
+      - name: 生成应用图标并安装 Electron 打包依赖
+        run: |
+          npm run build:icons
+          npm --prefix desktop install --no-audit --no-fund --legacy-peer-deps
+
+      - name: 编译 Linux (.AppImage / .deb / .rpm)
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+        run: |
+          npm --prefix desktop run build:linux
+          ls -lh desktop/release/*.AppImage desktop/release/*.deb desktop/release/*.rpm
+
+      - name: 上传 Linux 安装包产物
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
+            desktop/release/*.rpm
+          if-no-files-found: error
+
+  # ---------------------------------------------------------------------------
+  # 任务 4：Android 手机端 (.apk)
   # ---------------------------------------------------------------------------
   build-android-apk:
+    needs: [prepare-version]
     if: >-
       github.event_name == 'push' ||
       inputs.build_target == 'all' ||
@@ -115,8 +262,9 @@ jobs:
 
       - name: 安装前端依赖并构建静态包 (dist/)
         env:
-          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || '' }}
-          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || '' }}
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || vars.VITE_ADMIN_USERNAME || secrets.VITE_ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || vars.ADMIN_PASSCODE || secrets.VITE_ADMIN_PASSCODE || vars.VITE_ADMIN_PASSCODE || '' }}
         run: |
           if [ -f package-lock.json ]; then
             npm ci --no-audit --no-fund
@@ -126,6 +274,8 @@ jobs:
           npm run build
 
       - name: 生成图标、初始化 Capacitor Android 并编译签名 APK
+        env:
+          APP_VERSION: ${{ needs.prepare-version.outputs.app_version }}
         run: |
           npm run build:icons
           npm --prefix mobile install --no-audit --no-fund --legacy-peer-deps
@@ -140,18 +290,25 @@ jobs:
           if-no-files-found: error
 
   # ---------------------------------------------------------------------------
-  # 任务 3：推送 v* 标签或手动勾选发布时，自动生成 GitHub Release 下载页
+  # 任务 5：推送 v* 标签或手动勾选发布时，自动生成 GitHub Release 下载页
   # ---------------------------------------------------------------------------
   publish-release:
-    needs: [build-windows-exe, build-android-apk]
+    needs: [prepare-version, build-windows-exe, build-macos-app, build-linux-pkg, build-android-apk]
     if: >-
       always() &&
       (
         startsWith(github.ref, 'refs/tags/v') ||
         (github.event_name == 'workflow_dispatch' && (inputs.publish_release == true || inputs.publish_release == 'true'))
       ) &&
-      (needs.build-windows-exe.result == 'success' || needs.build-android-apk.result == 'success') &&
+      (
+        needs.build-windows-exe.result == 'success' ||
+        needs.build-macos-app.result == 'success' ||
+        needs.build-linux-pkg.result == 'success' ||
+        needs.build-android-apk.result == 'success'
+      ) &&
       needs.build-windows-exe.result != 'failure' &&
+      needs.build-macos-app.result != 'failure' &&
+      needs.build-linux-pkg.result != 'failure' &&
       needs.build-android-apk.result != 'failure'
     runs-on: ubuntu-latest
     steps:
@@ -166,26 +323,23 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: |
-          TAG_NAME="${GITHUB_REF_NAME}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG_NAME="${{ inputs.release_tag }}"
-          fi
-          TAG_NAME="${TAG_NAME:-v1.0.0}"
+          TAG_NAME="${{ needs.prepare-version.outputs.release_tag }}"
+          TAG_NAME="${TAG_NAME:-v1.0.1}"
           ls -lh release-bundle/
           if gh release view "$TAG_NAME" >/dev/null 2>&1; then
             gh release upload "$TAG_NAME" release-bundle/* --clobber
           else
             gh release create "$TAG_NAME" release-bundle/* \
               --target "${{ github.sha }}" \
-              --title "药研智库 客户端发布包 $TAG_NAME" \
-              --notes "包含 Windows PC 便携版 (Portable .exe)、标准安装版 (Setup .exe) 与 Android 手机端安装包 (.apk)，内置 25,998 份全库文献索引及 7 套 Three.js 制药三维仿真。"
+              --title "药研智库 全平台客户端发布包 $TAG_NAME" \
+              --notes "版本号：$TAG_NAME（Android versionCode: ${{ needs.prepare-version.outputs.android_version_code }}）。包含：Windows 64位/32位便携版与安装版 (.exe)、苹果 macOS (.dmg/.zip)、Linux (.AppImage/.deb/.rpm) 及 Android 手机端 (.apk)，内置 25,998 份全库文献索引及 7 套 Three.js 制药三维仿真。"
           fi
 
   # ---------------------------------------------------------------------------
-  # 任务 4：自动打包全栈 Web 容器包并推送到 GitHub Packages (ghcr.io)
+  # 任务 6：自动打包全栈 Web 容器包并推送到 GitHub Packages (ghcr.io)
   # ---------------------------------------------------------------------------
   publish-package:
-    needs: [build-windows-exe, build-android-apk]
+    needs: [prepare-version, build-windows-exe, build-macos-app, build-linux-pkg, build-android-apk]
     if: >-
       always() &&
       (
@@ -193,6 +347,8 @@ jobs:
         (github.event_name == 'workflow_dispatch' && (inputs.publish_package == true || inputs.publish_package == 'true'))
       ) &&
       needs.build-windows-exe.result != 'failure' &&
+      needs.build-macos-app.result != 'failure' &&
+      needs.build-linux-pkg.result != 'failure' &&
       needs.build-android-apk.result != 'failure'
     runs-on: ubuntu-latest
     steps:
@@ -205,16 +361,16 @@ jobs:
         run: |
           REPO_LOWER=$(echo "${GITHUB_REPOSITORY}" | tr '[:upper:]' '[:lower:]')
           IMAGE_BASE="ghcr.io/${REPO_LOWER}"
-          TAG_NAME="${GITHUB_REF_NAME}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            TAG_NAME="${{ inputs.release_tag }}"
-          fi
-          TAG_SAFE=$(echo "${TAG_NAME:-v1.0.0}" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//')
+          APP_VER="${{ needs.prepare-version.outputs.app_version }}"
+          TAG_NAME="${{ needs.prepare-version.outputs.release_tag }}"
+          TAG_SAFE=$(echo "${TAG_NAME:-v1.0.1}" | tr -c 'A-Za-z0-9._-' '-' | sed 's/^-*//;s/-*$//')
           TAG_SAFE="${TAG_SAFE:-latest}"
 
           echo "${GITHUB_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
           docker build \
+            --build-arg "APP_VERSION=${APP_VER}" \
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.version=${APP_VER}" \
             --label "org.opencontainers.image.title=药研智库 - 全球药典与制药工程数字知识平台" \
             -t "${IMAGE_BASE}:latest" \
             -t "${IMAGE_BASE}:${TAG_SAFE}" \
@@ -222,4 +378,3 @@ jobs:
           docker push "${IMAGE_BASE}:latest"
           docker push "${IMAGE_BASE}:${TAG_SAFE}"
           echo "已成功发布到 GitHub Packages: ${IMAGE_BASE}:${TAG_SAFE}"
-

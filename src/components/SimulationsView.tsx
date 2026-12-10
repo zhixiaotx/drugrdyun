@@ -359,10 +359,10 @@ export function SimulationsView({
       return;
     }
 
-    const width = Math.max(container.clientWidth, 300);
-    const height = Math.max(container.clientHeight, 360);
+    const width = Math.max(container.clientWidth || container.getBoundingClientRect().width || 300, 1);
+    const height = Math.max(container.clientHeight || container.getBoundingClientRect().height || 280, 1);
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height);
+    renderer.setSize(width, height, false);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
@@ -372,6 +372,8 @@ export function SimulationsView({
     const canvasEl = renderer.domElement;
     canvasEl.style.width = '100%';
     canvasEl.style.height = '100%';
+    canvasEl.style.maxWidth = '100%';
+    canvasEl.style.maxHeight = '100%';
     canvasEl.style.display = 'block';
     canvasEl.style.touchAction = 'none';
     container.innerHTML = '';
@@ -446,15 +448,16 @@ export function SimulationsView({
     canvasEl.addEventListener('pointerdown', onPointerDown);
     canvasEl.addEventListener('pointerup', onPointerUp);
 
-    // ResizeObserver for crisp responsive sizing
+    // ResizeObserver for crisp responsive sizing (never exceeds flex container bounds)
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const w = Math.max(entry.contentRect.width, 280);
-      const h = Math.max(entry.contentRect.height, 300);
+      const w = Math.round(entry.contentRect.width);
+      const h = Math.round(entry.contentRect.height);
+      if (w <= 0 || h <= 0) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     });
     resizeObserver.observe(container);
 
@@ -656,175 +659,176 @@ export function SimulationsView({
 
       {/* Main Stage: 3D Viewport + Side Parameter & Live Telemetry Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left/Top: Full Interactive Three.js 3D Viewport */}
-        <div className="lg:col-span-8 relative rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 min-h-[430px] sm:min-h-[540px] flex flex-col">
-          {/* Dedicated Canvas Mount (always empty, sized dynamically) */}
+        {/* Left/Top: Clean Non-Overlapping 3D Viewport Stack (Header -> Pure Canvas -> Inspector -> Controls) */}
+        <div className="lg:col-span-8 min-w-0 rounded-lg overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-950 flex flex-col">
+          {/* Top Equipment Header Bar (in normal flow, never overlaps canvas) */}
+          <header className="shrink-0 bg-slate-950 border-b border-slate-800 px-3.5 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <div className="min-w-0">
+              <div className="text-[11px] text-sky-400 font-medium truncate">
+                {activeMeta.standardRef}
+              </div>
+              <div className="text-sm sm:text-base font-bold text-white truncate">
+                {activeMeta.title}
+              </div>
+            </div>
+            <div className="text-[11px] text-slate-400 hidden sm:block whitespace-nowrap">
+              左键拖拽旋转 · 滚轮/双指缩放 · 点击 3D 部件查看结构解剖
+            </div>
+          </header>
+
+          {/* Dedicated Canvas Mount (100% unobstructed across Web, Desktop & Mobile) */}
           <div
             ref={canvasMountRef}
-            className="w-full h-[430px] sm:h-[540px] flex-1 cursor-grab active:cursor-grabbing"
+            className="relative w-full h-[280px] sm:h-[420px] lg:flex-1 lg:min-h-[440px] bg-slate-950 overflow-hidden cursor-grab active:cursor-grabbing"
           />
 
-          {/* WebGL Graceful Fallback */}
+          {/* WebGL Graceful Fallback (only shown on WebGL failure) */}
           {webglError && (
-            <div className="absolute inset-0 bg-slate-950 text-slate-200 flex flex-col items-center justify-center p-6 text-center space-y-3 z-20">
-              <Box className="w-10 h-10 text-blue-400" />
+            <section className="bg-slate-950 border-t border-slate-800 text-slate-200 flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+              <Box className="w-8 h-8 text-blue-400" />
               <p className="text-sm font-semibold">{webglError}</p>
               <p className="text-xs text-slate-400 max-w-md">
                 您仍可在右侧调整参数观察工程实时指标计算，或在下方查看完整设备部件结构与 SOP 标准操作序列。
               </p>
-            </div>
+            </section>
           )}
 
-          {/* Subtle Top-Left Identification Badge (No backdrop-filter over WebGL!) */}
-          <div className="pointer-events-none absolute top-3 left-3 right-3 flex items-start justify-between gap-3 z-10">
-            <div className="pointer-events-auto bg-slate-950/90 border border-slate-700/80 rounded-md px-3.5 py-2 max-w-md">
-              <div className="flex items-center gap-2 text-[11px] text-sky-400 font-medium">
-                <span>{activeMeta.standardRef}</span>
-              </div>
-              <div className="text-sm sm:text-base font-bold text-white mt-0.5">
-                {activeMeta.title}
-              </div>
-              <div className="text-[11px] text-slate-400 hidden sm:block">
-                左键拖拽旋转 · 滚轮缩放 · 点击 3D 部件查看结构解剖说明
-              </div>
-            </div>
-
-            {selectedPartObj && (
-              <div className="pointer-events-auto bg-blue-950/95 border border-blue-500/70 rounded-md px-3 py-2 max-w-xs text-xs text-white hidden sm:block">
-                <div className="font-bold text-sky-300 flex items-center justify-between gap-2">
-                  <span>{selectedPartObj.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedPartKey(null)}
-                    className="text-[11px] text-slate-300 hover:text-white underline cursor-pointer"
-                  >
-                    取消聚焦
-                  </button>
+          {/* Selected Part Inspector Bar (below canvas, zero occlusion) */}
+          {selectedPartObj && (
+            <section className="shrink-0 bg-blue-950/80 border-t border-blue-800/80 px-3.5 sm:px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-white">
+              <div className="min-w-0 space-y-0.5">
+                <div className="font-bold text-sky-300 flex items-center gap-2">
+                  <span>已聚焦部件：{selectedPartObj.name}</span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-200 leading-relaxed">
-                  {selectedPartObj.role}
+                <p className="text-[11px] text-slate-200 leading-relaxed">
+                  {selectedPartObj.role} · GMP 要点：{selectedPartObj.gmpPoint}
                 </p>
               </div>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={() => setSelectedPartKey(null)}
+                className="self-start sm:self-center shrink-0 px-2.5 py-1 text-[11px] font-medium bg-slate-900/90 border border-blue-500/60 text-sky-200 hover:text-white rounded cursor-pointer"
+              >
+                取消聚焦
+              </button>
+            </section>
+          )}
 
-          {/* Collapsible Bottom Control Dock (Solid dark surface, zero backdrop-blur) */}
-          <div className="absolute bottom-3 left-3 right-3 z-10 flex flex-col items-center">
-            <div className="w-full max-w-2xl bg-slate-950/95 border border-slate-700 rounded-lg overflow-hidden">
-              <div className="px-3 py-2 flex items-center justify-between gap-2 flex-wrap">
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => setPlaying((p) => !p)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold rounded cursor-pointer"
-                  >
-                    {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>{playing ? '暂停仿真' : '继续运行'}</span>
-                  </button>
+          {/* Bottom Control Toolbar (in normal flow below canvas, zero overlap) */}
+          <footer className="shrink-0 bg-slate-950 border-t border-slate-800 px-3 sm:px-4 py-2.5 space-y-2.5">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setPlaying((p) => !p)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] bg-blue-700 hover:bg-blue-600 text-white text-xs font-semibold rounded cursor-pointer"
+                >
+                  {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  <span>{playing ? '暂停仿真' : '继续运行'}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setAutoRotate((r) => !r)}
-                    className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] text-xs font-medium rounded border cursor-pointer ${
-                      autoRotate
-                        ? 'bg-sky-900 border-sky-500 text-sky-200'
-                        : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
-                    }`}
-                  >
-                    <RotateCw className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">自动环绕</span>
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoRotate((r) => !r)}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] text-xs font-medium rounded border cursor-pointer ${
+                    autoRotate
+                      ? 'bg-sky-900 border-sky-500 text-sky-200'
+                      : 'bg-slate-900 border-slate-700 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  <RotateCw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">自动环绕</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={handleResetView}
-                    className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-medium rounded cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span className="hidden sm:inline">重置视角</span>
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {/* Quick SOP Step Controls */}
-                  <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
-                    <button
-                      type="button"
-                      aria-label="上一步骤"
-                      onClick={() =>
-                        handleSelectStep(
-                          (activeStepIdx - 1 + activeMeta.steps.length) % activeMeta.steps.length
-                        )
-                      }
-                      className="p-1 text-slate-300 hover:text-white cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <span className="text-[11px] font-mono tabular-nums text-slate-200 px-1">
-                      步骤 {activeStepIdx + 1}/{activeMeta.steps.length}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="下一步骤"
-                      onClick={() =>
-                        handleSelectStep((activeStepIdx + 1) % activeMeta.steps.length)
-                      }
-                      className="p-1 text-slate-300 hover:text-white cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setDockCollapsed((c) => !c)}
-                    className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[36px] text-xs text-slate-300 hover:text-white cursor-pointer"
-                  >
-                    {dockCollapsed ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">展开拆解</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">收起</span>
-                      </>
-                    )}
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleResetView}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] bg-slate-900 border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-medium rounded cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">重置视角</span>
+                </button>
               </div>
 
-              {!dockCollapsed && (
-                <div className="px-3 pb-2.5 pt-1.5 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <label className="flex items-center gap-2.5 text-xs text-slate-300 flex-1">
-                    <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                    <span className="whitespace-nowrap">部件分解视图</span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.02}
-                      value={explodeAmount}
-                      onChange={(e) => setExplodeAmount(Number(e.target.value))}
-                      className="flex-1 accent-sky-500 cursor-pointer"
-                    />
-                    <span className="font-mono tabular-nums text-sky-300 w-10 text-right">
-                      {Math.round(explodeAmount * 100)}%
-                    </span>
-                  </label>
-
-                  <div className="text-[11px] text-slate-400 truncate max-w-xs">
-                    当前阶段：{activeMeta.steps[activeStepIdx]?.title}
-                  </div>
+              <div className="flex items-center gap-2">
+                {/* Quick SOP Step Controls */}
+                <div className="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded px-1.5 py-1">
+                  <button
+                    type="button"
+                    aria-label="上一步骤"
+                    onClick={() =>
+                      handleSelectStep(
+                        (activeStepIdx - 1 + activeMeta.steps.length) % activeMeta.steps.length
+                      )
+                    }
+                    className="p-1 text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="text-[11px] font-mono tabular-nums text-slate-200 px-1">
+                    步骤 {activeStepIdx + 1}/{activeMeta.steps.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="下一步骤"
+                    onClick={() =>
+                      handleSelectStep((activeStepIdx + 1) % activeMeta.steps.length)
+                    }
+                    className="p-1 text-slate-300 hover:text-white cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              )}
+
+                <button
+                  type="button"
+                  onClick={() => setDockCollapsed((c) => !c)}
+                  className="inline-flex items-center gap-1 px-2 py-1.5 min-h-[36px] text-xs text-slate-300 hover:text-white cursor-pointer"
+                >
+                  {dockCollapsed ? (
+                    <>
+                      <ChevronUp className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">展开拆解</span>
+                    </>
+                  ) : (
+                    <>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                      <span className="hidden sm:inline">收起</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
+
+            {!dockCollapsed && (
+              <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <label className="flex items-center gap-2.5 text-xs text-slate-300 flex-1">
+                  <Layers className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                  <span className="whitespace-nowrap">部件分解视图</span>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.02}
+                    value={explodeAmount}
+                    onChange={(e) => setExplodeAmount(Number(e.target.value))}
+                    className="flex-1 accent-sky-500 cursor-pointer"
+                  />
+                  <span className="font-mono tabular-nums text-sky-300 w-10 text-right">
+                    {Math.round(explodeAmount * 100)}%
+                  </span>
+                </label>
+
+                <div className="text-[11px] text-slate-400 truncate max-w-xs">
+                  当前阶段：{activeMeta.steps[activeStepIdx]?.title}
+                </div>
+              </div>
+            )}
+          </footer>
         </div>
 
         {/* Right: Parameters, Live Calculated Metrics & Analytical Plot */}
-        <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
+        <aside className="lg:col-span-4 min-w-0 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between space-y-5">
           <div className="space-y-5">
             <div>
               <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
@@ -979,28 +983,6 @@ export function SimulationsView({
           </div>
         </aside>
       </div>
-
-      {/* Mobile Part Inspector Callout if a part is selected */}
-      {selectedPartObj && (
-        <div className="sm:hidden p-4 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg space-y-1.5">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-bold text-blue-800 dark:text-blue-300">
-              当前选中：{selectedPartObj.name}
-            </span>
-            <button
-              type="button"
-              onClick={() => setSelectedPartKey(null)}
-              className="text-xs underline text-blue-700 dark:text-blue-400"
-            >
-              清除选中
-            </button>
-          </div>
-          <p className="text-xs text-slate-700 dark:text-slate-300">{selectedPartObj.role}</p>
-          <p className="text-xs text-slate-600 dark:text-slate-400">
-            GMP 关注点：{selectedPartObj.gmpPoint}
-          </p>
-        </div>
-      )}
 
       {/* Detailed Curriculum Deck: Parts Anatomy / SOP Step Sequence / GMP & Troubleshooting */}
       <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">

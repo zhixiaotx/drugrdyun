@@ -29,6 +29,9 @@ declare global {
       platform?: string;
       arch?: string;
     };
+    Capacitor?: {
+      isNativePlatform?: () => boolean;
+    };
   }
 }
 
@@ -115,6 +118,30 @@ function verifyStaticSession(token: string | null): { username: string } | null 
 
 function isDesktopEnv(): boolean {
   return typeof window !== 'undefined' && Boolean(window.desktopApp?.isDesktop);
+}
+
+function isCapacitorNative(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (typeof window.Capacitor?.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+    return true;
+  }
+  return (
+    window.location.protocol === 'capacitor:' ||
+    (window.location.protocol === 'https:' && window.location.hostname === 'localhost')
+  );
+}
+
+function isOfflineBackendError(err: unknown): boolean {
+  if (!(err instanceof Error)) return true;
+  if (err.message === 'BACKEND_UNAVAILABLE') return true;
+  if (err.name === 'TypeError' || err.name === 'AbortError') return true;
+  const msg = err.message.toLowerCase();
+  return (
+    msg.includes('failed to fetch') ||
+    msg.includes('load failed') ||
+    msg.includes('network') ||
+    msg.includes('err_')
+  );
 }
 
 let isStaticMode = false;
@@ -643,6 +670,36 @@ export const pharmaApi = {
       }
     }
 
+    const resolveStaticAuthStatus = (): AdminAuthStatusResponse => {
+      isStaticMode = true;
+      const mem = verifyStaticSession(token);
+      if (buildVerifier.configured) {
+        return {
+          configured: true,
+          needsBootstrap: false,
+          envManaged: true,
+          authenticated: mem !== null,
+          username: mem?.username ?? null,
+          staticOnly: true,
+          authChannel: 'build-env',
+        };
+      }
+      const localSaved = loadLocalStaticVerifier();
+      return {
+        configured: localSaved !== null,
+        needsBootstrap: localSaved === null,
+        envManaged: false,
+        authenticated: mem !== null,
+        username: mem?.username ?? null,
+        staticOnly: true,
+        authChannel: 'mobile-local',
+      };
+    };
+
+    if (isCapacitorNative() || isStaticMode) {
+      return resolveStaticAuthStatus();
+    }
+
     try {
       const serverStatus = await requestJson<AdminAuthStatusResponse>('/api/admin/auth/status', {
         headers: token ? { Authorization: `Bearer ${token}` } : undefined,
@@ -650,30 +707,8 @@ export const pharmaApi = {
       isStaticMode = false;
       return { ...serverStatus, authChannel: 'server' };
     } catch (err) {
-      if (err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError')) {
-        isStaticMode = true;
-        const mem = verifyStaticSession(token);
-        if (buildVerifier.configured) {
-          return {
-            configured: true,
-            needsBootstrap: false,
-            envManaged: true,
-            authenticated: mem !== null,
-            username: mem?.username ?? null,
-            staticOnly: true,
-            authChannel: 'build-env',
-          };
-        }
-        const localSaved = loadLocalStaticVerifier();
-        return {
-          configured: localSaved !== null,
-          needsBootstrap: localSaved === null,
-          envManaged: false,
-          authenticated: mem !== null,
-          username: mem?.username ?? null,
-          staticOnly: true,
-          authChannel: 'mobile-local',
-        };
+      if (isOfflineBackendError(err)) {
+        return resolveStaticAuthStatus();
       }
       throw err;
     }
@@ -700,7 +735,7 @@ export const pharmaApi = {
       return res;
     }
 
-    if (!isStaticMode) {
+    if (!isStaticMode && !isCapacitorNative()) {
       try {
         return await requestJson('/api/admin/auth/bootstrap', {
           method: 'POST',
@@ -708,13 +743,14 @@ export const pharmaApi = {
           body: JSON.stringify({ username: cleanUser, password: cleanPass }),
         });
       } catch (err) {
-        if (!(err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError'))) {
+        if (!isOfflineBackendError(err)) {
           throw err;
         }
         isStaticMode = true;
       }
     }
 
+    isStaticMode = true;
     const buildVerifier = getBuildEnvVerifier();
     if (buildVerifier.configured) {
       throw new Error('已通过环境变量配置管理员账号密码，请直接登录。');
@@ -762,7 +798,7 @@ export const pharmaApi = {
       throw new Error('请先设置桌面端管理员账号与密码。');
     }
 
-    if (!isStaticMode) {
+    if (!isStaticMode && !isCapacitorNative()) {
       try {
         return await requestJson('/api/admin/auth/login', {
           method: 'POST',
@@ -770,13 +806,14 @@ export const pharmaApi = {
           body: JSON.stringify({ username: cleanUser, password: cleanPass }),
         });
       } catch (err) {
-        if (!(err instanceof Error && (err.message === 'BACKEND_UNAVAILABLE' || err.name === 'TypeError'))) {
+        if (!isOfflineBackendError(err)) {
           throw err;
         }
         isStaticMode = true;
       }
     }
 
+    isStaticMode = true;
     if (buildVerifier.configured) {
       const candidate = computeCredentialDigest(buildVerifier.salt, cleanUser, cleanPass);
       if (!timingSafeHexMatch(candidate, buildVerifier.digest)) {
@@ -791,12 +828,22 @@ export const pharmaApi = {
     }
     const candidate = computeCredentialDigest(localSaved.salt, cleanUser, cleanPass);
     if (
-      cleanUser !== localSaved.username ||
+      cleanUser.toLowerCase() !== localSaved.username.toLowerCase() ||
       !timingSafeHexMatch(candidate, localSaved.digest)
     ) {
       throw new Error('管理员账号或密码不正确。');
     }
     return { token: issueStaticSession(localSaved.username), username: localSaved.username };
+  },
+
+  resetLocalAdminCredentials: (): void => {
+    const buildVerifier = getBuildEnvVerifier();
+    if (buildVerifier.configured) return;
+    try {
+      localStorage.removeItem(STATIC_AUTH_STORAGE_KEY);
+    } catch {
+      // ignore storage errors
+    }
   },
 
   exportDatabase: async (token: string): Promise<Record<string, unknown>> => {

@@ -173,11 +173,15 @@ jobs:
             npm install --no-audit --no-fund --legacy-peer-deps
           fi
 
-      - name: 构建纯静态产物（使用相对路径 ./）
+      - name: 构建纯静态产物（使用相对路径 ./ 与递增版本号）
         env:
-          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || '' }}
-          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || '' }}
-        run: npm run build
+          ADMIN_USERNAME: ${{ vars.ADMIN_USERNAME || secrets.ADMIN_USERNAME || vars.VITE_ADMIN_USERNAME || secrets.VITE_ADMIN_USERNAME || '' }}
+          ADMIN_PASSCODE: ${{ secrets.ADMIN_PASSCODE || vars.ADMIN_PASSCODE || secrets.VITE_ADMIN_PASSCODE || vars.VITE_ADMIN_PASSCODE || '' }}
+        run: |
+          eval "$(node scripts/sync-version.mjs --resolve-ci --run-number "${{ github.run_number }}")"
+          export APP_VERSION
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+          npm run build
 
       - name: 确保静态产物包含 .nojekyll 与数据副本
         run: |
@@ -196,7 +200,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "chore(deploy): build dist and push to gh-pages (${DEPLOY_SHA})"
+          git commit -m "chore(deploy): build v${APP_VERSION:-1.0.0} dist and push to gh-pages (${DEPLOY_SHA})"
           git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if ! git push --force origin gh-pages; then
             echo "::error::推送 gh-pages 分支失败！请前往仓库 Settings -> Actions -> General -> Workflow permissions 勾选 'Read and write permissions' 后重试。"

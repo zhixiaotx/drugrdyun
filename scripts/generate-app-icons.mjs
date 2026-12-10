@@ -185,16 +185,25 @@ function main() {
   const root = path.resolve(import.meta.dirname, '..');
   const desktopAssets = path.join(root, 'desktop', 'assets');
   const mobileAssets = path.join(root, 'mobile', 'assets');
+  const publicDir = path.join(root, 'public');
   fs.mkdirSync(desktopAssets, { recursive: true });
   fs.mkdirSync(mobileAssets, { recursive: true });
+  fs.mkdirSync(publicDir, { recursive: true });
 
   const png512 = encodePng(512, 512, renderIconRgba(512));
   const png256 = encodePng(256, 256, renderIconRgba(256));
   const ico256 = buildIcoFromPng256(png256);
 
+  // Windows PC 桌面端图标 (.png / .ico)
   fs.writeFileSync(path.join(desktopAssets, 'icon.png'), png512);
   fs.writeFileSync(path.join(desktopAssets, 'icon.ico'), ico256);
+
+  // Android 手机端主图标 (.png)
   fs.writeFileSync(path.join(mobileAssets, 'icon.png'), png512);
+
+  // Web 端全局完全一致的 Favicon 与页面 Logo
+  fs.writeFileSync(path.join(publicDir, 'favicon.ico'), ico256);
+  fs.writeFileSync(path.join(publicDir, 'logo.png'), png512);
 
   // Android launcher mipmap sizes
   const mipmapSizes = {
@@ -210,7 +219,7 @@ function main() {
     fs.writeFileSync(path.join(dir, 'ic_launcher.png'), encodePng(px, px, renderIconRgba(px)));
   }
 
-  console.log('Generated desktop (.ico/.png) and mobile (512px + Android mipmaps) app icons.');
+  console.log('Generated unified desktop (.ico/.png), web (public/favicon.ico & logo.png), and mobile (mipmaps) icons.');
 }
 
 main();

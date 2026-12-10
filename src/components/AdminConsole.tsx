@@ -74,6 +74,7 @@ export function AdminConsole({
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmResetLocal, setConfirmResetLocal] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
@@ -197,10 +198,18 @@ export function AdminConsole({
     setAuthLoading(true);
     try {
       const res = await pharmaApi.bootstrapAdmin(cleanUser, cleanPass);
+      setAuthStatus((prev) => ({
+        configured: true,
+        needsBootstrap: false,
+        envManaged: prev?.envManaged ?? false,
+        authenticated: true,
+        username: res.username,
+        staticOnly: prev?.staticOnly,
+        authChannel: prev?.authChannel,
+      }));
       onSetAdminToken(res.token);
       setPassword('');
       setConfirmPassword('');
-      await checkAuthStatus();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : '初始化失败');
     } finally {
@@ -220,9 +229,17 @@ export function AdminConsole({
     setAuthLoading(true);
     try {
       const res = await pharmaApi.loginAdmin(cleanUser, cleanPass);
+      setAuthStatus((prev) => ({
+        configured: true,
+        needsBootstrap: false,
+        envManaged: prev?.envManaged ?? false,
+        authenticated: true,
+        username: res.username,
+        staticOnly: prev?.staticOnly,
+        authChannel: prev?.authChannel,
+      }));
       onSetAdminToken(res.token);
       setPassword('');
-      await checkAuthStatus();
     } catch (err) {
       setAuthError(err instanceof Error ? err.message : '登录失败');
     } finally {
@@ -392,21 +409,31 @@ export function AdminConsole({
 
   // Unauthenticated view (First-run Bootstrap or Login across Web, Desktop .exe & Android .apk)
   if (!adminToken) {
-    const needsBootstrap = authStatus?.needsBootstrap ?? false;
+    if (!authStatus) {
+      return (
+        <div className="max-w-md mx-auto px-4 py-12 sm:py-16">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+            正在检测当前运行环境与鉴权状态...
+          </div>
+        </div>
+      );
+    }
+
+    const needsBootstrap = authStatus.needsBootstrap;
     const channelLabel =
-      authStatus?.authChannel === 'desktop-env'
+      authStatus.authChannel === 'desktop-env'
         ? 'Windows 桌面端环境变量鉴权 (.env)'
-        : authStatus?.authChannel === 'desktop-local'
+        : authStatus.authChannel === 'desktop-local'
           ? 'Windows 桌面端本地加密鉴权'
-          : authStatus?.authChannel === 'build-env'
+          : authStatus.authChannel === 'build-env'
             ? '移动端 / 纯静态环境变量鉴权'
-            : authStatus?.authChannel === 'mobile-local'
+            : authStatus.authChannel === 'mobile-local'
               ? '移动端 / 离线本地加密鉴权'
               : 'Web 全栈服务端受控认证中心';
 
     const channelDescription = needsBootstrap
       ? '尚未检测到管理员账号与密码配置。请在下方完成首次管理员初始化（也可在 .env 或构建环境变量中预设 ADMIN_USERNAME 与 ADMIN_PASSCODE）。'
-      : authStatus?.envManaged
+      : authStatus.envManaged
         ? '当前运行环境已启用 ADMIN_USERNAME 与 ADMIN_PASSCODE 环境变量鉴权。请输入对应账号和密码登录管理控制台。'
         : '请输入管理员账号与密码以管理药典专论、全库资源链接、SOP 文库、计算器限度及用户工单。';
 
@@ -443,6 +470,10 @@ export function AdminConsole({
                   type="text"
                   required
                   autoComplete="username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="next"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="例如：admin"
@@ -461,6 +492,7 @@ export function AdminConsole({
                   type={showPassword ? 'text' : 'password'}
                   required
                   autoComplete={needsBootstrap ? 'new-password' : 'current-password'}
+                  enterKeyHint={needsBootstrap ? 'next' : 'done'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
@@ -488,6 +520,7 @@ export function AdminConsole({
                     type={showPassword ? 'text' : 'password'}
                     required
                     autoComplete="new-password"
+                    enterKeyHint="done"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="再次输入以确认"
@@ -506,6 +539,48 @@ export function AdminConsole({
               {authLoading ? '正在验证凭据...' : needsBootstrap ? '保存凭据并进入后台' : '登录管理后台'}
             </button>
           </form>
+
+          {!needsBootstrap && !authStatus.envManaged && authStatus.authChannel === 'mobile-local' && (
+            <div className="pt-1 text-center">
+              {confirmResetLocal ? (
+                <div className="p-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg text-xs space-y-2">
+                  <div className="text-amber-800 dark:text-amber-300">
+                    确认清除本机已保存的本地后台账号密码并重新设置？
+                  </div>
+                  <div className="flex items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        pharmaApi.resetLocalAdminCredentials();
+                        setConfirmResetLocal(false);
+                        setAuthError(null);
+                        setPassword('');
+                        await checkAuthStatus();
+                      }}
+                      className="px-3 py-1 bg-rose-600 text-white rounded font-semibold cursor-pointer"
+                    >
+                      确认重置
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmResetLocal(false)}
+                      className="px-3 py-1 text-slate-600 dark:text-slate-300 underline cursor-pointer"
+                    >
+                      取消
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmResetLocal(true)}
+                  className="text-xs text-slate-500 hover:text-blue-700 dark:hover:text-blue-400 underline cursor-pointer"
+                >
+                  忘记本机初始化密码？重置本地管理员凭据
+                </button>
+              )}
+            </div>
+          )}
 
           <div className="pt-3 border-t border-slate-200 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed space-y-1">
             <div>

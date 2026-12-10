@@ -1,6 +1,6 @@
 # 药研智库 — 全球药典与制药工程数字知识平台
 
-> 面向制药行业从业者（QA / QC / 生产验证 / 制剂研发 / 法规注册）及药学研究者的全栈中文数字知识枢纽。集成 **25,998 份全库药典与制药文献资源库**、**全球八大药典精编专论检索引擎**、**7 套 Three.js 互动式制药三维仿真设备实训台**、**16 项制药工程与质控计算工具**、**GMP/SOP 技术知识库**、**非覆盖式日期增量更新流水线**、**全功能后台管理系统**，并支持一键构建 **Windows PC 便携版 / 安装版（`.exe`）** 与 **Android 手机客户端（`.apk`）**。
+> 面向制药行业从业者（QA / QC / 生产验证 / 制剂研发 / 法规注册）及药学研究者的全栈中文数字知识枢纽。集成 **25,998 份全库药典与制药文献资源库**、**全球八大药典精编专论检索引擎**、**7 套 Three.js 互动式制药三维仿真设备实训台**、**16 项制药工程与质控计算工具**、**GMP/SOP 技术知识库**、**非覆盖式日期增量更新流水线**、**全功能后台管理系统**，并支持一键构建 **Windows 64位/32位便携与安装版（`.exe`）**、**苹果 macOS（`.dmg`/`.zip`）**、**Linux（`.AppImage`/`.deb`/`.rpm`）** 与 **Android 手机端（`.apk`）**。
 
 ---
 
@@ -20,7 +20,7 @@
    - [8.4 Netlify 部署](#84-netlify-部署)
    - [8.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#85-独立云服务器--vps-全栈部署推荐生产环境)
    - [8.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#86-传统虚拟主机部署宝塔面板--cpanel--ftp)
-   - [8.7 Windows PC 桌面端（便携版 / 安装版 .exe）与 Android 手机端（.apk）打包教程](#87-windows-pc-桌面端便携版--安装版-exe与-android-手机端apk打包教程)
+   - [8.7 Windows(64/32位) · macOS · Linux 桌面端与 Android `.apk` 全平台打包教程](#87-windows6432位--macos--linux-桌面端与-android-apk-全平台打包教程)
 9. [移动端（APK）与桌面端适配特性](#9-移动端apk与桌面端适配特性)
 10. [编程与部署常见踩坑与排错指南](#10-编程与部署常见踩坑与排错指南)
 
@@ -35,9 +35,9 @@
 | **互动式学习 · 制药三维仿真（7 套 3D 设备）** | 基于 **Three.js + WebGL** 纯代码构建的 7 台核心制药与分析仪器三维实验室：**ZP17 旋转式压片机**、**手工胶囊充填机**、**高效液相色谱虚拟实验室（HPLC）**、**药物溶出度试验仪（USP I/II）**、**紫外-可见分光光度计（UV-Vis）**、**恒温数显磁力搅拌器**、**实验室高速离心机**；支持 **360° 自由旋转、点击部件高亮聚焦解剖、结构爆炸分解视图、实时调参联动计算（停留时间/保留时间/吸光度/RCF/溶出曲线）、SOP 分步演练** 与 **GMP 常见故障排查矩阵**。 | 制药工程教学、新员工仪器实操培训、机械与分析原理演示 |
 | **16 项制药工程与质控计算器** | **生产工艺（4）**：原料药批次投料折算、多组分辅料配比表、压片停留时间（Dwell Time）、收率与物料平衡。<br>**设备产能（5）**：混合机装料容积、胶囊充填机产能、旋转压片机产能、圆柱+锥形料斗容积、搅拌桨叶尖线速度（Tip Speed）。<br>**制剂处方（4）**：微丸胶囊装量与囊号匹配、颗粒胶囊净装量与总重、粉末空心胶囊号估算（000#–5#）、干混悬剂 API 投料。<br>**质控稳定性（3）**：有效期与剩余效期占比、片剂表观密度/体积、片剂脆碎度（USP &lt;1216&gt; 自动合格判定）。支持 **存证日志** 与 **报告打印**。 | 工艺放大、车间排产、片重/装量核算、QC 判定 |
 | **GMP / SOP 技术知识库** | 覆盖 QA（BMR/CAPA/QMS/APR）、QC（天平/溶出仪/UV校准）、微生物（USP &lt;61&gt;/&lt;62&gt;/&lt;71&gt;/&lt;85&gt;/&lt;51&gt;）、验证管理（VMP/HVAC/清洁验证 PDE/CSV GAMP5）、色谱分析（HPLC/C18维护/ALCOA+）、生产洁净与法规指南（ICH Q12/OEB 分级）。 | SOP 模板查阅、员工 GMP 培训、合规审计准备 |
-| **管理后台** | 统一 **账号 + 密码** 鉴权体系（支持 **`ADMIN_USERNAME` + `ADMIN_PASSCODE` 环境变量** 在 **Web 服务端 / 纯静态托管 / Windows `.exe` / Android `.apk`** 四端统一配置，未配环境变量时支持首次安全初始化）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
+| **管理后台** | 统一 **账号 + 密码** 鉴权体系（支持 **`ADMIN_USERNAME` + `ADMIN_PASSCODE` 环境变量** 在 **Web 服务端 / 纯静态托管 / 桌面客户端 / Android `.apk`** 全端统一配置，未配环境变量时支持首次安全初始化）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
 | **专论申请与反馈中心** | 免责声明、平台收录范围说明、在线提交新增药典品种或技术咨询工单至后台受理队列。 | 用户提交缺失品种或反馈意见 |
-| **桌面端与移动端离线安装包** | 基于 **Electron 35** 与 **Capacitor 7** 独立子工程构建：输出 **Windows 便携版（Portable `.exe`）**、**Windows 标准安装版（NSIS Setup `.exe`）** 与 **Android 安装包（`.apk`）**，均内置 25,998 份全库文献索引与 7 套 3D 制药仿真实验室，断网也能正常检索与演练。 | 内网车间离线电脑、无网实验室平板、手机端随身查阅 |
+| **全平台离线桌面与手机客户端** | 基于 **Electron 35** 与 **Capacitor 7** 独立子工程构建：输出 **Windows 64位/32位便携版与安装版（`.exe`）**、**苹果 macOS（`.dmg`/`.zip`）**、**Linux（`.AppImage`/`.deb`/`.rpm`）** 与 **Android 安装包（`.apk`）**，均内置 25,998 份全库文献索引与 7 套 3D 制药仿真实验室，断网也能正常检索与演练。 | 内网车间离线电脑、Mac/Linux 研发机、无网实验室平板与手机随身查阅 |
 
 ---
 
@@ -65,21 +65,21 @@
 .
 ├── .github/
 │   └── workflows/
-│       ├── build-apps.yml           # 客户端云打包工作流：零本地环境在 GitHub 云端一键编译 Windows 便携/安装版 .exe 与 Android .apk（支持注入后台凭据环境变量）
+│       ├── build-apps.yml           # 全平台客户端云打包工作流：云端编译 Windows 64/32位 .exe、苹果 macOS .dmg/.zip、Linux .AppImage/.deb/.rpm 与 Android .apk
 │       └── deploy.yml               # GitHub Actions 网页工作流：月末(28–31日)00:00:00定时唤醒执行 scripts + 可手动启停 + 相对路径推 gh-pages 部署
 ├── data/                            # 【后端核心数据目录】永远保留历史日期快照，不覆盖源文件
 │   ├── pharma-db.json               # 服务端核心业务库（精编专论 / SOP 文章 / 计算器配置 / 审计日志 / 工单 / 管理员账号与 scrypt 哈希）
 │   ├── pharma-resources.json        # 已清洗脱敏的全站 25,998 条数字文献基准源文件（约 9.1 MB）
 │   └── resources-manifest.json      # （增量更新后自动生成）记录当前生效的带日期快照文件名与更新历史
-├── desktop/                         # 【Windows PC 桌面端独立子工程】与网页端依赖完全隔离，防止污染 Cloudflare/Vercel 构建
+├── desktop/                         # 【跨平台桌面端独立子工程（Windows 64/32位 · macOS · Linux）】与网页端依赖完全隔离
 │   ├── .npmrc                       # 桌面端 npm 策略配置（legacy-peer-deps=true）
 │   ├── assets/
 │   │   ├── icon.ico                 # Windows 多尺寸应用图标（由 scripts/generate-app-icons.mjs 自动生成）
-│   │   └── icon.png                 # 桌面端 512×512 PNG 应用图标
+│   │   └── icon.png                 # 桌面端 512×512 PNG 应用图标（兼作 macOS .icns 与 Linux .png 图标源）
 │   ├── scripts/
-│   │   └── prepare-dist.mjs         # 打包前置脚本：将根目录构建好的 dist/ 同步拷贝到 desktop/app-dist/
-│   ├── main.cjs                     # Electron 主进程：内嵌 127.0.0.1 本地服务（含 `.env` 环境变量/local scrypt 后台鉴权 API）、开启 WebGL 3D 与中文菜单
-│   ├── package.json                 # Electron + electron-builder 配置：定义便携版 (Portable) 与向导安装版 (NSIS Setup) .exe 打包规则
+│   │   └── prepare-dist.mjs         # 打包前置脚本：同步版本号到 desktop/package.json 并将 dist/ 拷贝到 desktop/app-dist/
+│   ├── main.cjs                     # Electron 主进程：内嵌 127.0.0.1 本地服务（含 `.env` 环境变量/local scrypt 后台鉴权 API）、跨三系统菜单与标题栏版本号
+│   ├── package.json                 # Electron + electron-builder 配置：定义 Windows x64/ia32 (Portable+Setup)、macOS (.dmg/.zip) 与 Linux (.AppImage/.deb/.rpm) 规则
 │   └── preload.cjs                  # Electron 预加载安全桥接脚本：通过 contextBridge 暴露受控桌面端能力标识
 ├── mobile/                          # 【Android 手机端独立子工程】基于 Capacitor 7，与网页端依赖完全隔离
 │   ├── .npmrc                       # 移动端 npm 策略配置（legacy-peer-deps=true）
@@ -87,17 +87,20 @@
 │   │   ├── icon.png                 # Android 主图标源文件（512×512 PNG）
 │   │   └── mipmap-*/ic_launcher.png # Android 各分辨率桌面启动图标（mdpi / hdpi / xhdpi / xxhdpi / xxxhdpi）
 │   ├── scripts/
-│   │   ├── build-apk.mjs            # 自动识别签名密钥并调用 Gradle 编译可直接安装到手机的 .apk（产物输出至 mobile/release/）
-│   │   └── prepare-android.mjs      # 同步 dist/ -> mobile/www/、初始化 Capacitor Android 原生工程并写入中文名称与 WebGL 加速配置
+│   │   ├── build-apk.mjs            # 自动识别签名密钥、按动态版本号命名产物并调用 Gradle 编译可直接安装到手机的 .apk（输出至 mobile/release/）
+│   │   └── prepare-android.mjs      # 同步 dist/ -> mobile/www/、写入递增版 Android versionCode/versionName、清理默认自适应图标 XML 并开启 WebGL 加速
 │   ├── capacitor.config.json        # Capacitor 配置文件（应用包名 org.pharmaresearch.hub、中文名“药研智库”、HTTPS 本地容器协议）
 │   └── package.json                 # Capacitor Core / CLI / Android 依赖清单与一键编译脚本
 ├── public/
-│   └── data/
-│       └── pharma-resources.json    # 纯静态打包副本（npm run build 时自动拷贝进 dist/data/，供 GitHub Pages/桌面端/手机端离线使用）
+│   ├── data/
+│   │   └── pharma-resources.json    # 纯静态打包副本（npm run build 时自动拷贝进 dist/data/，供 GitHub Pages/桌面端/手机端离线使用）
+│   ├── favicon.ico                  # 网页浏览器标签页 Favicon（与 Windows .exe 及手机端完全同源同一套矢量算法生成）
+│   └── logo.png                     # Web/PC/APK 顶部导航栏通用高清 Logo（512×512，与三端应用图标 100% 一致）
 ├── scripts/
 │   ├── build_links8.py              # Python 离线制表脚本：把采集明细与专论汇总为 8 列 Excel 与 Markdown 文档
-│   ├── generate-app-icons.mjs       # 零依赖 Node 图标生成器：纯代码绘制并生成 Windows .ico 与 Android 全套 mipmap PNG 图标
-│   └── incremental-update.mjs       # Node.js 非覆盖式日期增量更新脚本：先复制原文件加日期后缀，再增量合并清洗
+│   ├── generate-app-icons.mjs       # 零依赖 Node 图标生成器：同源渲染并输出 Windows .ico/.png、Android 全套 mipmap 及网页 favicon.ico/logo.png
+│   ├── incremental-update.mjs       # Node.js 非覆盖式日期增量更新脚本：先复制原文件加日期后缀，再增量合并清洗
+│   └── sync-version.mjs             # 三端统一版本号自动递增与同步引擎（本地构建自增 patch / CI 按构建号或标签生成唯一版本）
 ├── server/
 │   ├── db.ts                        # 业务数据库读写器（原子写入防损坏）、scrypt 密码加密验证、首页统计计算
 │   ├── resourcesDb.ts               # 全站资源文库查询与保存引擎（自动识别最新带日期快照，防止覆盖基准源文件）
@@ -115,10 +118,10 @@
 │   │   ├── ImageWithFallback.tsx    # 图片安全加载组件：如果图片意外加载失败会自动显示优雅的占位卡片，防止出现裂图图标
 │   │   ├── KnowledgeView.tsx        # 「知识库」页面：按 QA/QC/微生物/验证/色谱等分类筛选、SOP 全文阅读、收藏与打印
 │   │   ├── MobileTabBar.tsx         # 移动端底部拇指导航栏（仅小屏/APK 显示：首页 / 药典 / 文库 / 3D仿真 / 计算，带安全区适配）
-│   │   ├── Navbar.tsx               # 顶部导航栏：电脑端三区单行布局与登录态按钮，手机端精简汉堡双列导航抽屉+日夜间切换
+│   │   ├── Navbar.tsx               # 顶部导航栏：统一显示 ./logo.png 品牌图标、电脑端三区单行与登录态按钮，手机端精简汉堡抽屉+日夜间切换
 │   │   ├── PharmacopoeiaView.tsx    # 「药典检索」页面：八大药典筛选 + 与全库 25,998 份原版 PDF 专著实时联动预览
 │   │   ├── ResourceLibraryView.tsx  # 「资源文库」页面：25,998 条文献检索、中文/CAS 号扩展映射及一键直达对应中文精编专论
-│   │   └── SimulationsView.tsx      # 「3D 仿真」页面：7 套 WebGL 三维设备视口、折叠控制栏、部件解剖、SOP 演练与故障排查台
+│   │   └── SimulationsView.tsx      # 「3D 仿真」页面：无遮挡独立画布视口（顶部标题栏 + 纯净 Canvas + 部件聚焦栏 + 底部控制条）、SOP 演练与故障排查台
 │   ├── data/
 │   │   └── staticFallback.ts        # 纯静态部署时的内置兜底数据与 localStorage 读写工具
 │   ├── services/
@@ -147,7 +150,7 @@
 ├── .npmrc                           # npm 解析策略文件（启用 legacy-peer-deps=true 防止 CI/Cloudflare 遇可选同级依赖报错）
 ├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
 ├── Dockerfile                       # 全栈 Web 服务端 Docker 容器打包文件（自动发布至仓库右侧 GitHub Packages / ghcr.io）
-├── index.html                       # 网页 HTML 骨架：设置页面标题、中文语言声明、SEO 描述与 Google 字体引用
+├── index.html                       # 网页 HTML 骨架：引入相对路径 ./favicon.ico 与 ./logo.png、设置中文语言声明、SEO 描述与 Google 字体引用
 ├── metadata.json                    # 平台应用元信息描述文件（名称与能力声明）
 ├── netlify.toml                     # Netlify 平台自动部署配置文件（指定发布目录为 dist 并开启单页路由重写）
 ├── package.json                     # 项目身份证与脚本清单（列出依赖包，以及 dev / build / start / lint / sync:data 命令）
@@ -201,11 +204,17 @@ npm run dev
 | `npm run lint` | 运行 `tsc --noEmit` 检查全项目是否有 TypeScript 类型或语法错误 |
 | `npm run start` | 以生产模式运行 `server.ts`（需先执行 `npm run build` 生成 `dist/`） |
 | `npm run sync:data` | 执行非覆盖式日期增量数据更新脚本（先复制原文件并加日期后缀，再增量合并去重） |
-| `npm run build:icons` | 自动重新生成 Windows（`.ico`）与 Android 全分辨率应用图标 |
-| `npm run build:win` | 本地构建前端并同时打包 **Windows 便携版** + **安装版 `.exe`**（输出到 `desktop/release/`） |
-| `npm run build:win:portable` | 仅打包 **Windows 便携版 `.exe`**（单文件绿色免安装，直接双击运行） |
-| `npm run build:win:setup` | 仅打包 **Windows 安装版 `.exe`**（支持自定义安装路径与创建桌面快捷方式） |
-| `npm run build:apk` | 本地构建前端、同步 Capacitor Android 工程并编译 **Android `.apk`**（输出到 `mobile/release/`） |
+| `npm run version:bump` | 手动递增三端统一版本号（默认 patch +1，支持 `-- minor` / `-- major`）并同步根目录、`desktop/` 与 `mobile/` |
+| `npm run version:set -- 1.2.0` | 手动指定统一版本号（例如 `1.2.0`），同时写入 Web / Windows / Android 配置文件 |
+| `npm run build:icons` | 同源重新生成完全一致的 Windows（`.ico`/`.png`）、Android（`mipmap-*`）与网页（`favicon.ico`/`logo.png`）图标 |
+| `npm run build:win` | **自动递增版本号**、构建前端并同时打包 **Windows 64位 (`x64`) + 32位 (`ia32`) 便携版与安装版 `.exe`**（输出到 `desktop/release/`） |
+| `npm run build:win:x64` | 仅打包 **Windows 64位 (`x64`)** 便携版 + 安装版 `.exe` |
+| `npm run build:win:ia32` | 仅打包 **Windows 32位 (`ia32`)** 便携版 + 安装版 `.exe`（兼容老旧 32 位实验电脑） |
+| `npm run build:win:portable` | **自动递增版本号**并打包 **Windows 64位 & 32位便携版 `.exe`**（单文件绿色免安装，直接双击运行） |
+| `npm run build:win:setup` | **自动递增版本号**并打包 **Windows 64位 & 32位安装版 `.exe`**（支持自定义安装路径与创建桌面快捷方式） |
+| `npm run build:mac` | **自动递增版本号**并在 macOS 上编译 **苹果 macOS `.dmg` 与 `.zip`**（同时兼容 M 芯片 `arm64` 与 Intel `x64`） |
+| `npm run build:linux` | **自动递增版本号**并在 Linux 上编译 **`.AppImage`、`.deb`（Ubuntu/Debian/统信UOS）与 `.rpm`（Fedora/CentOS）** |
+| `npm run build:apk` | **自动递增版本号与 Android `versionCode`**、同步 Capacitor 工程并编译 **Android `.apk`**（输出到 `mobile/release/`） |
 
 ---
 
@@ -275,7 +284,7 @@ npm run dev
 
 #### ⑥ Windows PC 桌面端（便携版 / 安装版 `.exe`）免重新打包改密码！
 Windows 桌面端支持**三层环境变量读取**，无需重编 `.exe` 就能改后台密码：
-- **方式 1（便携版 `.exe` 最推荐）**：在 `YaoYanZhiKu-Portable-1.0.0-win-x64.exe` **同级文件夹**下新建 `.env` 文件，写入：
+- **方式 1（便携版 `.exe` 最推荐）**：在 `YaoYanZhiKu-Portable-<版本号>-win-x64.exe` **同级文件夹**下新建 `.env` 文件，写入：
   ```env
   ADMIN_USERNAME=admin
   ADMIN_PASSCODE=12345678
@@ -582,47 +591,64 @@ sudo certbot --nginx -d 你的域名.com
 
 ---
 
-### 8.7 Windows PC 桌面端（便携版 / 安装版 `.exe`）与 Android 手机端（`.apk`）打包教程
+### 8.7 Windows(64/32位) · macOS · Linux 桌面端与 Android `.apk` 全平台打包教程
 
-本项目已为客户端离线运行做好完全隔离的子工程设计（`desktop/` 与 `mobile/` 独立管理依赖，不会影响网页端部署速度），并提供 **云端零环境一键构建（最推荐小白）** 与 **本地命令行手动编译** 两种方式。
+本项目已为客户端离线运行做好完全隔离的子工程设计（`desktop/` 与 `mobile/` 独立管理依赖，不会影响网页端部署速度），支持 **Windows 64位 & 32位、苹果 macOS、Linux 与 Android** 全平台打包，并提供 **云端零环境一键构建（最推荐小白）** 与 **本地命令行手动编译** 两种方式。
 
-#### 方式 A：GitHub Actions 零环境云端一键编译下载（最简单，电脑不用装 Android Studio！）
-项目内置 **`.github/workflows/build-apps.yml`**，可直接在 GitHub 免费云端服务器上自动生成三个可直接安装使用的文件：
-- `YaoYanZhiKu-Portable-1.0.0-win-x64.exe`（**Windows 便携版**：单文件免安装，拷到 U 盘插上任何 Windows 10/11 电脑双击即用）
-- `YaoYanZhiKu-Setup-1.0.0-win-x64.exe`（**Windows 安装版**：经典中文安装向导，支持自选安装路径、创建桌面与开始菜单图标、支持控制面板卸载）
-- `YaoYanZhiKu-Android-v1.0.0.apk`（**Android 手机安装包**：内置 25,998 份全库文献索引与 3D 实验室，手机下载后直接点开安装）
+#### 方式 A：GitHub Actions 零环境云端一键编译下载（最简单，本地不用装任何编译环境！）
+项目内置 **`.github/workflows/build-apps.yml`**，每次构建会自动按「基础版本 + 构建序号」或你的 `v*` 标签生成**全新递增版本号**（例如第 3 次构建自动生成 `1.0.3` / `v1.0.3`），同时为你生成全平台离线客户端安装包：
+- **Windows 64位 & 32位（共 4 个 `.exe`）**：
+  - `YaoYanZhiKu-Portable-<版本号>-win-x64.exe` / `YaoYanZhiKu-Portable-<版本号>-win-ia32.exe`（**便携版**：单文件绿色免安装，U 盘直插即用，32位兼容老旧仪器电脑）
+  - `YaoYanZhiKu-Setup-<版本号>-win-x64.exe` / `YaoYanZhiKu-Setup-<版本号>-win-ia32.exe`（**安装版**：中文安装向导，可自选安装目录、建桌面快捷方式与卸载）
+- **苹果 macOS（`.dmg` / `.zip`）**：
+  - `YaoYanZhiKu-<版本号>-mac-arm64.dmg` & `.zip`（Apple Silicon **M1/M2/M3/M4** 芯片 Mac）
+  - `YaoYanZhiKu-<版本号>-mac-x64.dmg` & `.zip`（Intel 老款 Mac）
+- **Linux 系统（`.AppImage` / `.deb` / `.rpm`）**：
+  - `YaoYanZhiKu-<版本号>-linux-x64.AppImage`（Linux 全发行版通用便携单文件，赋权即跑）
+  - `YaoYanZhiKu-<版本号>-linux-x64.deb`（Debian / Ubuntu / Deepin / 统信 UOS / Mint）
+  - `YaoYanZhiKu-<版本号>-linux-x64.rpm`（Fedora / CentOS / RHEL / openSUSE）
+- **Android 手机端（`.apk`）**：
+  - `YaoYanZhiKu-Android-v<版本号>.apk`（同步更新原生 `versionName` 与递增 `versionCode`，手机直接覆盖升级不会提示版本冲突）
 
 **操作步骤**：
-1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建 Windows 桌面端 (.exe) 与 Android 安装包 (.apk)」**。
+1. 打开你的 GitHub 仓库 → 顶部点击 **Actions** → 左侧选择 **「构建全平台客户端 (...)」**。
 2. 点击右侧 **`Run workflow`** 按钮：
-   - **`build_target`**：选 `all`（同时编 Windows + Android），也可单选 `windows-only` 或 `android-only`；
-   - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页（也可手动取消勾选，此时 `publish-release` 会显示跳过，安装包依然会保留在本次任务的 Artifacts 里）；
-   - **`publish_package`**（默认已勾选）：同时自动基于根目录 `Dockerfile` 构建全栈 Web 容器包并推送至仓库右侧 **Packages (`ghcr.io`)**。
+   - **`build_target`**：选 `all`（全平台编译），也可按需单选 `desktop-all`、`windows-only`、`macos-only`、`linux-only` 或 `android-only`；
+   - **`publish_release`**（默认已勾选）：编译完成后会自动在仓库右侧 **Releases** 页面生成公开下载页；
+   - **`release_tag`**：默认 **`auto`**（每次构建自动递增为 `v1.0.1`、`v1.0.2`、`v1.0.3`...）；若需指定版本（如 `v1.2.0`），直接改写输入框即可；
+   - **`publish_package`**（默认已勾选）：同时自动基于根目录 `Dockerfile` 构建携带同版本号的全栈 Web 容器包并推送至仓库右侧 **Packages (`ghcr.io`)**。
 3. 等待约 3–6 分钟编译变成绿色勾勾 ✅ 后：
-   - **Windows `.exe` 与 Android `.apk` 直装包**：直接点击仓库右侧 **Releases**（位于 Packages 上方）即可下载，也可点进本次任务 **Summary → Artifacts** 下载压缩包（`windows-pc-executables`、`android-apk`）；
-   - **全栈 Web 服务端容器包**：会自动出现在仓库右侧 **Packages** 中（`ghcr.io/你的用户名/仓库名:latest`），任何带 Docker 的云服务器 / NAS 一行命令即可拉起：
+   - **各系统客户端安装包**：直接点击仓库右侧 **Releases**（位于 Packages 上方）即可全部下载，也可点进本次任务 **Summary → Artifacts** 分类下载（`windows-pc-executables`、`macos-apple-apps`、`linux-packages`、`android-apk`）；
+   - **打开应用核对版本号**：网页与手机 App 可在底部栏或 **「免责声明与反馈 → 关于药研智库平台」** 右上角查看实时 `版本 v1.0.x` 与构建时间；桌面端窗口标题栏与「帮助」菜单也会直接显示 `v1.0.x`；
+   - **全栈 Web 服务端容器包**：会自动出现在仓库右侧 **Packages** 中（`ghcr.io/你的用户名/仓库名:latest` 与对应 `v1.0.x` 标签），任何带 Docker 的云服务器 / NAS 一行命令即可拉起：
      ```bash
      docker run -d --name pharma-wiki -p 3000:3000 -e ADMIN_USERNAME=admin -e ADMIN_PASSCODE=你的密码 -v $(pwd)/data:/app/data ghcr.io/你的用户名/仓库名:latest
      ```
-> **说明：Releases 与 Packages 的区别**：GitHub **Packages** 专门存放容器镜像与开发依赖包（如 Docker `ghcr.io`、npm），而用户双击即装的 **`.exe` 与 `.apk` 安装包**在 GitHub 上标准发布位置是 **Releases**。工作流现已同时打通两者！
-> **进阶快捷触发**：平时只要在本地给 Git 仓库打一个 `v` 开头的版本标签并推送（如 `git tag v1.0.1 && git push origin v1.0.1`），工作流也会全自动启动编译并同时发布 **Releases** 与 **Packages**！
+> **macOS 首次打开未签名安装包提示“已损坏或无法验证开发者”怎么放行？**
+> 开源未购买苹果 $99/年开发者签名证书的应用均会遇到系统拦截，将“药研智库”拖入「应用程序」文件夹后，在终端执行一次：
+> ```bash
+> sudo xattr -cr /Applications/药研智库.app
+> ```
+> 即可永久放行打开（或右键点击图标 → 选择「打开」）。
+> **Linux 使用小贴士**：`.AppImage` 只需执行 `chmod +x YaoYanZhiKu-*.AppImage && ./YaoYanZhiKu-*.AppImage`；`.deb` 可用 `sudo dpkg -i YaoYanZhiKu-*.deb` 安装；`.rpm` 可用 `sudo rpm -ivh YaoYanZhiKu-*.rpm` 安装。
 
-#### 方式 B：在自己电脑上本地打包 Windows `.exe`
-**前提条件**：一台 Windows 10/11 电脑，已安装 Node.js 20/22+。
+#### 方式 B：在自己电脑上本地打包桌面端（Windows / macOS / Linux）
+**前提条件**：已安装 Node.js 20/22+（建议各自系统在本机编译对应安装包）。
 ```bash
 # 1. 首次使用前安装根目录依赖并生成图标（若尚未执行过）
 npm install
 npm run build:icons
 
-# 2. 同时打包【Windows 便携版 + 安装版】两个 .exe（推荐）
-npm run build:win
-
-# 或者按需只打包某一个版本：
-npm run build:win:portable   # 仅生成便携版 .exe
-npm run build:win:setup      # 仅生成向导安装版 .exe
+# 2. 按当前电脑操作系统选择对应命令（均会自动递增版本号）：
+npm run build:win            # 在 Windows 电脑同时打 64位 + 32位便携版与安装版 (共 4 个 .exe)
+npm run build:win:x64        # 仅打 Windows 64位便携版 + 安装版
+npm run build:win:ia32       # 仅打 Windows 32位便携版 + 安装版
+npm run build:mac            # 在 Mac 电脑打 macOS arm64 + x64 (.dmg & .zip)
+npm run build:linux          # 在 Linux 电脑打 .AppImage / .deb / .rpm（需系统装有 rpm）
 ```
-> 打包完成后，成品位于 **`desktop/release/`** 目录。若国内下载 Electron 内核缓慢，可先在终端设置镜像再跑命令：
+> 打包完成后，成品位于 **`desktop/release/`** 目录（文件名自动带最新版本号）。若国内下载 Electron 内核缓慢，可先在终端设置镜像再跑命令：
 > - PowerShell：`$env:ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"`
+> - Mac / Linux 终端：`export ELECTRON_MIRROR="https://npmmirror.com/mirrors/electron/"`
 
 #### 方式 C：在自己电脑上本地编译 Android `.apk`
 **前提条件**：电脑需安装 **Java JDK 21** 与 **Android SDK（API 35+，可通过 Android Studio 一键装好）**，并设置环境变量 `ANDROID_HOME`（或 `ANDROID_SDK_ROOT`）。
@@ -630,10 +656,10 @@ npm run build:win:setup      # 仅生成向导安装版 .exe
 # 1. 首次使用前生成图标
 npm run build:icons
 
-# 2. 一键打包前端 + 同步原生 Android 工程 + 生成可安装 APK
+# 2. 一键自动递增版本号、打包前端、同步原生 Android 工程并生成可安装 APK
 npm run build:apk
 ```
-> 打包完成后，成品位于 **`mobile/release/YaoYanZhiKu-Android-v1.0.0.apk`**，通过微信/数据线传到手机即可直接安装（手机首次安装需允许“安装未知来源应用”）。
+> 打包完成后，成品位于 **`mobile/release/YaoYanZhiKu-Android-v<版本号>.apk`**，通过微信/数据线传到手机即可直接安装/覆盖升级（手机首次安装需允许“安装未知来源应用”）。
 
 #### 三端（Web / Windows .exe / Android .apk）管理后台环境变量配置指南
 管理后台现已全面启用 **「账号 + 密码」** 双重鉴权，且三端均直接支持通过环境变量配置：
@@ -666,7 +692,7 @@ npm run build:apk
 - **首页移动端卡片降噪与双列矩阵**：在手机/APK 上将首页「全球八大药典收载」优化为紧凑双列方块网格（`grid-cols-2`），核心数据栏与三大平台入口卡片采用圆角卡片与 `aspect-[16/10]` 自适应比例，信息主次清晰不拥挤。
 - **Windows PC 桌面端窗口优化**：`desktop/main.cjs` 默认开启 `1400×900` 黄金办公比例（最小尺寸 `1024×680`），配合简洁中文化菜单栏与清晰亮白初始背景，启动无黑屏闪烁。
 - **全库 2.6 万文献与弹窗移动适配**：超长化学名称采用 `overflow-wrap: anywhere` 自动换行；PDF 预览弹窗与后台编辑表单采用 `90dvh` 动态高度兼容手机软键盘与浏览器栏缩放。
-- **3D 仿真视口多端触控适配**：三维实验画布显式开启 `touch-action: none` 与单指拖拽 / 双指缩放，底部参数控制栏可一键折叠防止遮挡设备模型。
+- **3D 仿真视口零遮挡多端布局**：彻底取消盖在 WebGL `<canvas>` 上方的悬浮卡片与底部浮层，重构为「顶部设备信息栏 → 100% 纯净无遮挡 `<canvas>` 画布 → 部件聚焦提示条 → 底部控制栏」的正常文档流纵向结构；同时调用 `renderer.setSize(w, h, false)` 与 `min-w-0` 防止在电脑宽屏、Web 缩放或手机小屏下溢出相互遮挡，并显式开启 `touch-action: none` 单指拖拽 / 双指缩放。
 - **iOS / Android WebView 防误放大**：`src/index.css` 对 `< 640px` 输入框统一设置 `16px` 下限与去除点击高亮阴影，输入更顺滑。
 
 ---
@@ -735,4 +761,27 @@ npm run build:apk
 15. **坑 15：浏览器或 Android WebView 在非 HTTPS 的局域网 `http://127.0.0.1` 下无法使用 `window.crypto.subtle` 导致登录校验报错**
     - **原因**：Web Crypto API (`crypto.subtle`) 在许多手机 WebView 或局域网非 `https://` 地址中会被系统禁用，从而导致前端密码哈希失败。
     - **解决**：本项目未依赖受限的 `crypto.subtle`，而是通过 `src/utils/cryptoHash.ts` 实现零依赖纯 TypeScript **SHA-256 + 恒定时间比对 (`timingSafeHexMatch`)**，同时配合 `server.ts` 与 `desktop/main.cjs` 的 Node 原生 **`scrypt`** 加盐哈希，保证无论在 `http://` 局域网、Electron 桌面端、还是 Android `.apk` 中都能 100% 稳定完成账号密码登录鉴权。
+
+16. **坑 16：Android APK 桌面图标依然显示 Capacitor 默认机器人图标，或在 APK 端输入管理员账号密码登录不上**
+    - **图标不一致原因（Android 8+ 自适应图标 XML 优先级更高）**：`npx cap add android` 会在原生工程 `res/mipmap-anydpi-v26/` 中生成 `ic_launcher.xml` 与 `ic_launcher_round.xml`，Android 8–15 系统会优先渲染这组矢量前景图而直接忽略传统 `mipmap-*/ic_launcher.png`！
+    - **图标统一解决**：`scripts/generate-app-icons.mjs` 现已同源绘制并输出 **Windows `.exe`（`.ico`/`.png`）、Android（全套 `mipmap-*`）、Web 网页顶部 Logo 与浏览器 `favicon.ico`** 完全一模一样的品牌图标；同时 `mobile/scripts/prepare-android.mjs` 会自动删除原生工程中的 `mipmap-anydpi-v26` 与默认前景/背景 XML，强制手机桌面渲染统一品牌图标。
+    - **APK 管理后台登录不上常见原因与解决**：
+      1. **手机 WebView 离线识别与表单闪现**：Capacitor Android 容器运行在 `https://localhost`，旧版探测 `/api/admin/auth/status` 时若状态尚未返回会先闪现“登录框”，且登录成功后旧闭包状态竞争导致又跳回登录页。现已在 `src/services/api.ts` 对 Capacitor 原生环境直接走离线加盐校验器 / 本机存储、`AdminConsole.tsx` 增加状态加载等待并修复闭包状态同步；
+      2. **手机输入法首字母自动大写**：手机键盘默认会把账号 `admin` 自动首字母大写成 `Admin` 导致不匹配。现已为输入框禁用 `autoCapitalize` 并在服务端/桌面端/静态校验器三端统一对**账号名忽略大小写与首尾空格**（密码仍严格区分大小写）；
+      3. **GitHub 环境变量填写习惯差异**：`.github/workflows/build-apps.yml` 与 `deploy.yml` 现同时兼容读取 GitHub `Secrets` 与 `Variables`，以及 `ADMIN_*` 或 `VITE_ADMIN_*` 命名；
+      4. **手误设错手机本机初始化密码**：若打包时未注入环境变量而在手机首次初始化时不慎输错密码，在手机端“管理后台”登录卡片底部新增了 **「重置本机初始化凭据」** 入口，二次确认即可立即重设。
+
+17. **坑 17：重新打包后版本号一直是 `1.0.0`，导致分不清哪个是新包或手机覆盖安装失败**
+    - **原因**：如果客户端 `desktop/package.json`、`mobile/package.json` 与 Android `app/build.gradle` 的 `versionCode 1` / `versionName "1.0"` 写死不动，不仅文件名永远覆盖旧包，Android 手机在检测相同 `versionCode` 时还可能拒绝覆盖升级；同时 Windows `.exe` 文件属性的 `FileVersion` 必须为纯数字三段式（如 `1.0.3`），不能带中文或 `-alpha`。
+    - **解决**：本项目已内置 **`scripts/sync-version.mjs`** 与三端联动机制：
+      - 本地每次执行 `npm run build:win` / `npm run build:mac` / `npm run build:linux` / `npm run build:apk` 会自动将末位修订号 `+1`（`1.0.0 -> 1.0.1`），并同步写入 `package.json`、`desktop/package.json`、`mobile/package.json` 与 Android `build.gradle`（自动换算严格递增的整数 `versionCode = 主*1000000 + 次*10000 + 修订`）；
+      - GitHub Actions 工作流每次运行会自动以 `baseVersion + run_number`（或你的 `v*` 标签 / 手动指定版本号）同步输出新版网页、Windows 64/32位 `.exe`、macOS `.dmg/.zip`、Linux `.AppImage/.deb/.rpm`、Android `.apk`、GitHub Release 标签与 `ghcr.io` Docker 镜像标签，并在网页页脚、关于页面与桌面端窗口标题栏实时展示当前版本号。
+
+18. **坑 18：Three.js 3D `<canvas>` 画面在手机端或桌面缩放窗口被悬浮按钮/标题遮挡，或 macOS / Linux / Windows 32 位打包报错**
+    - **3D 画布遮挡原因**：旧版在 `<canvas>` 上方叠了 `position: absolute` 的标题浮层与底部拆解浮层，加上 `renderer.setSize(Math.max(w, 300), Math.max(h, 360))` 会强行把内联像素宽高设超小屏盒子，导致画面既被按钮挡住又会顶出栅格遮挡旁边参数栏。
+    - **画布解决**：`src/components/SimulationsView.tsx` 现已改为纯文档流分层（`<header>` 标题栏 + 无任何浮层的 `<div ref={canvasMountRef}><canvas /></div>` + 底部 `<footer>` 控制栏），并使用 `renderer.setSize(w, h, false)` 由 CSS `w-full h-full` 严格贴合边界、父级网格加 `min-w-0`，在电脑端、Web 端与手机端均做到零遮挡不溢出。
+    - **跨平台桌面打包坑**：
+      1. **macOS 未签名卡死**：若未传入 Apple Developer ID 证书且不设置 `CSC_IDENTITY_AUTO_DISCOVERY=false` 与 `mac.identity: null`，云端编译可能失败；且首次在 Mac 本地运行需执行一次 `sudo xattr -cr /Applications/药研智库.app` 放行；
+      2. **Linux 编译 `.rpm` 报错找不到 `rpmbuild`**：Ubuntu Runner 默认没装 `rpm` 工具，需在 CI 前置步骤安装 `sudo apt-get install -y rpm` 才能一次产齐 `.AppImage`、`.deb` 与 `.rpm`；
+      3. **Windows 32位老旧实验室电脑兼容**：在 `desktop/package.json` 的 `win.target` 中同时声明 `"arch": ["x64", "ia32"]` 即可在 64 位 Windows 上顺便编译出 32 位便携版与安装版 `.exe`。
 

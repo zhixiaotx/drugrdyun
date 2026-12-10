@@ -3,8 +3,10 @@ FROM node:24-alpine
 
 WORKDIR /app
 
+ARG APP_VERSION=1.0.0
 ENV NODE_ENV=production
 ENV PORT=3000
+ENV APP_VERSION=${APP_VERSION}
 
 COPY package.json .npmrc ./
 COPY package-lock.json* ./

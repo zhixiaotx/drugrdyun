@@ -1,7 +1,7 @@
 {
   "name": "react-example",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
@@ -11,11 +11,17 @@
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "sync:data": "node scripts/incremental-update.mjs",
+    "version:bump": "node scripts/sync-version.mjs --bump",
+    "version:set": "node scripts/sync-version.mjs --set",
     "build:icons": "node scripts/generate-app-icons.mjs",
-    "build:win": "npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win",
-    "build:win:portable": "npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:portable",
-    "build:win:setup": "npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:setup",
-    "build:apk": "npm run build && npm --prefix mobile install --no-audit --no-fund && npm --prefix mobile run build:apk"
+    "build:win": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win",
+    "build:win:x64": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:x64",
+    "build:win:ia32": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:ia32",
+    "build:win:portable": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:portable",
+    "build:win:setup": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:win:setup",
+    "build:mac": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:mac",
+    "build:linux": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build:linux",
+    "build:apk": "node scripts/sync-version.mjs --local-bump && npm run build && npm --prefix mobile install --no-audit --no-fund && npm --prefix mobile run build:apk"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
