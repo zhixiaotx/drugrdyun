@@ -1,11 +1,508 @@
-<div align="center">
+# 药研智库 — 全球药典与制药工程数字知识平台
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+> 面向制药行业从业者（QA / QC / 生产验证 / 制剂研发 / 法规注册）及药学研究者的全栈中文数字知识枢纽。集成 **25,998 份全库药典与制药文献资源库**、**全球八大药典精编专论检索引擎**、**7 套 Three.js 互动式制药三维仿真设备实训台**、**16 项制药工程与质控计算工具**、**GMP/SOP 技术知识库**、**非覆盖式日期增量更新流水线** 与 **全功能后台管理系统**。
 
-  <h1>Built with AI Studio</h2>
+---
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 目录
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+1. [核心功能全景](#1-核心功能全景)
+2. [技术架构与小白通俗解读](#2-技术架构与小白通俗解读)
+3. [项目文件结构与每个文件的作用详解](#3-项目文件结构与每个文件的作用详解)
+4. [本地运行与零基础快速上手](#4-本地运行与零基础快速上手)
+5. [非覆盖式日期增量数据更新指南（保留源文件）](#5-非覆盖式日期增量数据更新指南保留源文件)
+6. [相对路径构建与双模式运行原理](#6-相对路径构建与双模式运行原理)
+7. [多平台保姆级部署教程](#7-多平台保姆级部署教程)
+   - [7.1 GitHub Actions 自动工作流（先打包推 gh-pages 分支，再部署）](#71-github-actions-自动工作流先打包推-gh-pages-分支再部署)
+   - [7.2 Cloudflare Pages 部署](#72-cloudflare-pages-部署)
+   - [7.3 Vercel 部署](#73-vercel-部署)
+   - [7.4 Netlify 部署](#74-netlify-部署)
+   - [7.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#75-独立云服务器--vps-全栈部署推荐生产环境)
+   - [7.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#76-传统虚拟主机部署宝塔面板--cpanel--ftp)
+8. [移动端与多设备适配特性](#8-移动端与多设备适配特性)
+9. [编程与部署常见踩坑与排错指南](#9-编程与部署常见踩坑与排错指南)
 
-</div>
+---
+
+## 1. 核心功能全景
+
+| 模块 | 包含功能与数据 | 适用场景 |
+| :--- | :--- | :--- |
+| **全站药典与文献资源文库** | 已脱敏并结构化收录 **25,998 份** 全球药典专著（Monograph）、完整药典卷册（USP-NF / BP / EP / JP / IPh / ChP / IP）、SOP 模板、药学电子教材与合规表单；支持中文药名/CAS 号自动映射英文通用名检索、多关键词（含 `|` 或条件）组合筛选、Google Drive **在线 PDF 预览**，并可一键跳转到对应中文精编专论。 | 下载或在线查阅完整药典 PDF，或直达中文质量标准解读 |
+| **全球八大药典精编检索引擎** | 支持 **ChP（中国药典）**、**USP-NF（美国药典）**、**EP（欧洲药典）**、**BP（英国药典）**、**JP（日本药局方）**、**IP（印度药典）**、**IPh（国际药典）**、**GHP（德国顺势疗法药典）**；除中英文结构化标准外，右侧详情与左侧搜索**与 25,998 份资源文库实时双向互通**，搜任意英文药名可直接在线预览原版 PDF。 | 质量标准中文精编对照与原版 PDF 联合检索 |
+| **互动式学习 · 制药三维仿真（7 套 3D 设备）** | 基于 **Three.js + WebGL** 纯代码构建的 7 台核心制药与分析仪器三维实验室：**ZP17 旋转式压片机**、**手工胶囊充填机**、**高效液相色谱虚拟实验室（HPLC）**、**药物溶出度试验仪（USP I/II）**、**紫外-可见分光光度计（UV-Vis）**、**恒温数显磁力搅拌器**、**实验室高速离心机**；支持 **360° 自由旋转、点击部件高亮聚焦解剖、结构爆炸分解视图、实时调参联动计算（停留时间/保留时间/吸光度/RCF/溶出曲线）、SOP 分步演练** 与 **GMP 常见故障排查矩阵**。 | 制药工程教学、新员工仪器实操培训、机械与分析原理演示 |
+| **16 项制药工程与质控计算器** | **生产工艺（4）**：原料药批次投料折算、多组分辅料配比表、压片停留时间（Dwell Time）、收率与物料平衡。<br>**设备产能（5）**：混合机装料容积、胶囊充填机产能、旋转压片机产能、圆柱+锥形料斗容积、搅拌桨叶尖线速度（Tip Speed）。<br>**制剂处方（4）**：微丸胶囊装量与囊号匹配、颗粒胶囊净装量与总重、粉末空心胶囊号估算（000#–5#）、干混悬剂 API 投料。<br>**质控稳定性（3）**：有效期与剩余效期占比、片剂表观密度/体积、片剂脆碎度（USP &lt;1216&gt; 自动合格判定）。支持 **存证日志** 与 **报告打印**。 | 工艺放大、车间排产、片重/装量核算、QC 判定 |
+| **GMP / SOP 技术知识库** | 覆盖 QA（BMR/CAPA/QMS/APR）、QC（天平/溶出仪/UV校准）、微生物（USP &lt;61&gt;/&lt;62&gt;/&lt;71&gt;/&lt;85&gt;/&lt;51&gt;）、验证管理（VMP/HVAC/清洁验证 PDE/CSV GAMP5）、色谱分析（HPLC/C18维护/ALCOA+）、生产洁净与法规指南（ICH Q12/OEB 分级）。 | SOP 模板查阅、员工 GMP 培训、合规审计准备 |
+| **后台管理系统** | 服务端 `scrypt` 加密鉴权（支持首次页面初始化密码）；包含数据总览与 JSON 导出、精编专论 CRUD、**全库 25,998+ 资源链接 CRUD**、SOP 文章多章节编辑器、16 项计算器开关与警戒阈值实时配置、计算审计日志与用户工单受理回复。 | 管理员维护药典标准、管理海量文献链接、更新 SOP 与处理用户工单 |
+| **专论申请与反馈中心** | 免责声明、平台收录范围说明、在线提交新增药典品种或技术咨询工单至后台受理队列。 | 用户提交缺失品种或反馈意见 |
+
+---
+
+## 2. 技术架构与小白通俗解读
+
+可以把本项目想象成一家**现代化数字药学图书馆 + 实验室**：
+
+- **前端（用户看到的网页界面）**：使用 **React 19 + TypeScript + Tailwind CSS v4 + Three.js** 开发。负责在手机、平板和电脑上渲染美观的页面、检索 2.6 万份文献、执行 16 项计算器的实时数学公式运算，并在客户端**零外部模型文件依赖**直接实时生成 7 套交互式 WebGL 3D 制药设备场景（哪怕在 GitHub Pages 等纯静态空间也完全零 404）。
+- **构建打包工具（把源码变成浏览器能直接跑的文件）**：使用 **Vite 8**。运行 `npm run build` 后，会把 `src/` 与 `public/` 里的代码和数据打包进 `dist/` 文件夹，并自动设置 **相对路径（`base: './'`）**，保证放到任何域名或子目录都能打开。
+- **后端服务（数据大管家与安全门卫）**：使用 **Node.js + Express (`server.ts`)**。它做三件核心大事：
+  1. 在开发和云服务器全栈运行时，把精编专论、SOP、计算日志、用户工单持久化保存在 `data/pharma-db.json`；
+  2. 通过 `server/resourcesDb.ts` 将近 2.6 万条文献加载进内存高速缓存，提供分页、多关键词与分面检索接口 `/api/resources`；
+  3. 对管理员密码使用 Node 原生 `crypto.scryptSync` 加盐哈希加密，防止未登录的人篡改后台数据。
+- **双模式自适应降级（重点亮点）**：
+  - 如果你把项目部署在 **独立云服务器 / Node.js 环境**，前端会自动连接后端 `/api/*` 接口，实现真正的跨设备多人实时持久化。
+  - 如果你只把 `dist/` 打包上传到 **GitHub Pages / Cloudflare Pages / Vercel / Netlify / 虚拟主机** 等无 Node 后端的纯静态空间，代码检测到连不上 `/api/` 时会 **自动切换为纯静态本地模式**（直接异步读取打包在 `dist/data/pharma-resources.json` 中的 25,998 条资源，并将用户收藏、工单与后台试编辑增量保存在浏览器 `localStorage` 中），页面绝对不会白屏报错！
+
+---
+
+## 3. 项目文件结构与每个文件的作用详解
+
+下面是项目里**每一个目录与文件**的完整清单，方便新手快速定位“想改某个东西该找哪个文件”：
+
+```text
+.
+├── .github/
+│   └── workflows/
+│       └── deploy.yml               # GitHub Actions 工作流：月末(28–31日)00:00:00定时唤醒执行 scripts + 可手动启停 + 相对路径推 gh-pages 部署
+├── data/                            # 【后端核心数据目录】永远保留历史日期快照，不覆盖源文件
+│   ├── pharma-db.json               # 服务端核心业务库（精编专论 / SOP 文章 / 计算器配置 / 审计日志 / 工单 / 管理员哈希）
+│   ├── pharma-resources.json        # 已清洗脱敏的全站 25,998 条数字文献基准源文件（约 9.1 MB）
+│   └── resources-manifest.json      # （增量更新后自动生成）记录当前生效的带日期快照文件名与更新历史
+├── public/
+│   └── data/
+│       └── pharma-resources.json    # 纯静态打包副本（npm run build 时自动拷贝进 dist/data/，供 GitHub Pages 等使用）
+├── scripts/
+│   ├── build_links8.py              # Python 离线制表脚本：把采集明细与专论汇总为 8 列 Excel 与 Markdown 文档
+│   └── incremental-update.mjs       # Node.js 非覆盖式日期增量更新脚本：先复制原文件加日期后缀，再增量合并清洗
+├── server/
+│   ├── db.ts                        # 业务数据库读写器（原子写入防损坏）、scrypt 密码加密验证、首页统计计算
+│   ├── resourcesDb.ts               # 全站资源文库查询与保存引擎（自动识别最新带日期快照，防止覆盖基准源文件）
+│   └── seedData.ts                  # 系统首次启动时自动灌入的初始数据（14条精编药典、8篇长SOP、16项计算器配置）
+├── src/
+│   ├── assets/
+│   │   └── images/                  # 存放 4 张制药实验室与设备高清实景图（打包时自动复制到 dist/src/assets/images/）
+│   ├── components/
+│   │   ├── AboutContactView.tsx     # 「联系与关于」页面：平台介绍、合规免责声明、用户反馈/专论申请表单
+│   │   ├── AdminConsole.tsx         # 「管理后台」完整界面：登录/初始化、数据备份、精编专论/全库2.6万资源/SOP/计算器/工单管理
+│   │   ├── CalculatorsView.tsx      # 「计算工具」页面：包含全部 16 项制药与 QC 计算器的数学公式、输入界面及存证打印
+│   │   ├── DrivePreviewModal.tsx    # 公用在线 PDF 预览弹窗组件：供「药典检索」与「资源文库」共同调用（移动端 90dvh 自适应）
+│   │   ├── Footer.tsx               # 网站底部栏：版权说明、快捷导航、浅色/深色模式切换按钮
+│   │   ├── HomePage.tsx             # 「首页」：搜索横幅、4项核心数据栏、八大药典入口网格、三大模块展示与高频入口
+│   │   ├── ImageWithFallback.tsx    # 图片安全加载组件：如果图片意外加载失败会自动显示优雅的占位卡片，防止出现裂图图标
+│   │   ├── KnowledgeView.tsx        # 「知识库」页面：按 QA/QC/微生物/验证/色谱等分类筛选、SOP 全文阅读、收藏与打印
+│   │   ├── Navbar.tsx               # 顶部导航栏：电脑端三区单行布局，平板/手机端自适应间距并折叠为抽屉菜单
+│   │   ├── PharmacopoeiaView.tsx    # 「药典检索」页面：八大药典筛选 + 与全库 25,998 份原版 PDF 专著实时联动预览
+│   │   ├── ResourceLibraryView.tsx  # 「资源文库」页面：25,998 条文献检索、中文/CAS 号扩展映射及一键直达对应中文精编专论
+│   │   └── SimulationsView.tsx      # 「3D 仿真」页面：7 套 WebGL 三维设备视口、折叠控制栏、部件解剖、SOP 演练与故障排查台
+│   ├── data/
+│   │   └── staticFallback.ts        # 纯静态部署时的内置兜底数据与 localStorage 读写工具
+│   ├── services/
+│   │   └── api.ts                   # 前端通信总管：使用相对路径 `./api/...` 请求后端，无后端时自动无缝切换本地静态数据
+│   ├── simulations/                 # 【三维仿真引擎模块】100% 纯代码过程化 PBR 建模，零外部资源依赖
+│   │   ├── builders/
+│   │   │   ├── analyticalBuilders.ts    # 分析仪器 3D 构建器：HPLC 液相色谱、USP I/II 溶出仪、UV-Vis 分光光度计
+│   │   │   ├── generalLabBuilders.ts    # 通用设备 3D 构建器：恒温数显磁力搅拌器、台式高速离心机
+│   │   │   ├── index.ts                 # 场景装配统一分发入口
+│   │   │   └── manufacturingBuilders.ts # 固体制剂 3D 构建器：ZP17 旋转式压片机、手工胶囊充填机
+│   │   ├── catalog.ts               # 7 套设备的中文部件注释、SOP 标准步骤、GMP 培训要点、故障排查及公式计算配置
+│   │   ├── threeHelpers.ts          # Studio IBL 环境光、程序化拉丝金属/台面纹理、射线点击高亮、软件光栅降级适配
+│   │   └── types.ts                 # 三维仿真参数、部件焦点与每帧上下文的 TypeScript 类型定义
+│   ├── types/
+│   │   └── pharma.ts                # 全项目共享的 TypeScript 数据结构定义（规定药典、资源、SOP、计算器、工单的数据格式）
+│   ├── utils/
+│   │   └── resourceMatcher.ts       # 药典检索与资源文库双向互通引擎（中文/CAS 自动转英文 INN 检索词、反查对应中文专论）
+│   ├── App.tsx                      # 前端总调度器：管理页面路由切换、双向传参跳转、深色模式及内存态管理员 Token
+│   ├── index.css                    # 全局样式表：引入 Tailwind CSS v4、暗黑模式变量、iOS 16px 防自动放大及打印样式
+│   └── main.tsx                     # React 启动入口文件：把 App.tsx 挂载到 index.html 的 #root 节点上
+├── .env.example                     # 环境变量模板文件（说明 ADMIN_PASSCODE、SESSION_SECRET、UPSTREAM_SITE_URL 等参数）
+├── .gitignore                       # Git 忽略清单（防止把 node_modules、dist、.env 私密配置上传到 GitHub）
+├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
+├── index.html                       # 网页 HTML 骨架：设置页面标题、中文语言声明、SEO 描述与 Google 字体引用
+├── metadata.json                    # 平台应用元信息描述文件（名称与能力声明）
+├── netlify.toml                     # Netlify 平台自动部署配置文件（指定发布目录为 dist 并开启单页路由重写）
+├── package.json                     # 项目身份证与脚本清单（列出依赖包，以及 dev / build / start / lint / sync:data 命令）
+├── server.ts                        # 后端总入口：启动 Express 服务器，提供所有 /api/* 接口，并在开发/生产模式下托管前端页面
+├── tsconfig.json                    # TypeScript 编译器配置（决定语法检查严格度与 @ 路径别名）
+├── vercel.json                      # Vercel 平台自动部署配置文件（指定 dist 输出目录与路由重写）
+└── vite.config.ts                   # Vite 打包配置：设置 base: './' 相对路径、拷贝图片资源、禁用 HMR 时拦截 WS 及生成 .nojekyll
+```
+
+---
+
+## 4. 本地运行与零基础快速上手
+
+### 第一步：准备运行环境
+1. 在电脑上安装 **Node.js**（推荐 **v22.x LTS** 及以上版本，下载地址：<https://nodejs.org/>）。
+2. 打开终端（Windows 可用 PowerShell 或 CMD，Mac 用终端 Terminal），进入项目根目录后验证环境：
+   ```bash
+   node -v
+   npm -v
+   ```
+
+### 第二步：安装项目依赖
+```bash
+npm install
+```
+> 若国内网络安装缓慢，可临时指定镜像源：`npm install --registry=https://registry.npmmirror.com`
+
+### 第三步：配置环境变量（可选）
+复制 `.env.example` 为 `.env`：
+```bash
+cp .env.example .env
+```
+- 如果你希望通过配置文件固定后台密码，可以在 `.env` 里填上 `ADMIN_PASSCODE=你的强密码`。
+- 如果留空，首次启动后进入右上角 **「管理后台」** 页面，系统会自动弹出 **「首次启用：初始化管理员密码」** 表单，直接在网页上设置即可！
+
+### 第四步：启动全栈开发服务器
+```bash
+npm run dev
+```
+看到控制台输出 `Server listening on http://localhost:3000` 后，用浏览器访问：**`http://localhost:3000`**。
+
+### 第五步：常用命令速查
+| 命令 | 作用 |
+| :--- | :--- |
+| `npm run dev` | 启动前后端一体化开发服务（端口 `3000`） |
+| `npm run build` | 使用 Vite 打包生产版纯静态文件到 `dist/` 目录（相对路径模式，含 `dist/data/pharma-resources.json`） |
+| `npm run lint` | 运行 `tsc --noEmit` 检查全项目是否有 TypeScript 类型或语法错误 |
+| `npm run start` | 以生产模式运行 `server.ts`（需先执行 `npm run build` 生成 `dist/`） |
+| `npm run sync:data` | 执行非覆盖式日期增量数据更新脚本（先复制原文件并加日期后缀，再增量合并去重） |
+
+---
+
+## 5. 非覆盖式日期增量数据更新指南（保留源文件）
+
+为了在**上游数据源更新或导入新抓取批次**时确保**绝对不破坏、不覆盖任何原始数据文件**，项目内置了 **`scripts/incremental-update.mjs`**（纯 Node.js 零额外依赖脚本）。
+
+### 核心保护机制（怎么做到绝不覆盖源文件？）
+1. **自动寻找当前最新基准文件**：优先查找 `data/` 下最新的带日期文件 `pharma-resources_YYYY-MM-DD.json`，若没有则读取初始基准文件 `data/pharma-resources.json`。
+2. **先完整复制，再追加日期命名**：把原文件完整复制成 **`data/pharma-resources_YYYY-MM-DD.json`**（例如 `data/pharma-resources_2026-12-10.json`；如果当天已经跑过一次，会自动追加时分秒变成 `pharma-resources_2026-12-10_143022.json`，**连同日旧快照也绝不覆盖**）。
+3. **自动清洗脱敏 + 智能去重**：
+   - 自动剥离任何上游站点 URL、品牌名称、HTML 实体（如 `&ndash;`、`&#12297;`）、`%20` 编码、无效 `${fileId}` 模板及表单链接；
+   - 按 **Google Drive 文件 ID** 或标准化 URL 自动去重：全新条目分配递增编号 `res-26001` 追加进新文件；同一文件的不同网盘链接则补充进 `urlVariants`（备用镜像）。
+4. **更新索引清单与静态副本**：
+   - 更新 `data/resources-manifest.json` 指向最新日期文件名；
+   - 服务端 `server/resourcesDb.ts` 会自动热加载清单里指向的最新日期快照，**无需改动代码**；
+   - 同时仅将最新生效的那一份写入 `public/data/pharma-resources.json`（这样 `data/` 目录保存了所有历史日期文件方便追溯，而 `dist/` 只打包最新那一份约 9.1 MB 的文件，不会让部署包体积翻倍）。
+
+### 常用增量更新命令
+
+1. **先模拟演练（`--dry-run`），不生成也不修改任何文件，提前看会新增几条**：
+   ```bash
+   node scripts/incremental-update.mjs --input ./new_scan.jsonl --dry-run
+   ```
+
+2. **从本地采集/导出文件增量合并**（支持 `scripts/build_links8.py` 使用的 `full_scan.jsonl`、`se_monographs.json` 或 JSON 数组）：
+   ```bash
+   npm run sync:data -- --input ./new_scan.jsonl
+   ```
+
+3. **从上游站点公开 Feed 自动拉取新增文章并合并**（通过参数或环境变量传入地址，不硬编码在项目源码中）：
+   ```bash
+   npm run sync:data -- --source https://你的上游数据源域名
+   ```
+   或通过环境变量运行：
+   ```bash
+   UPSTREAM_SITE_URL=https://你的上游数据源域名 npm run sync:data
+   ```
+
+4. **手动指定日期后缀**（例如补跑昨天的数据快照）：
+   ```bash
+   npm run sync:data -- --input ./patch.json --date 2026-12-09
+   ```
+
+5. **配套 Python 制表工具（`scripts/build_links8.py`）**：
+   - 如果你需要离线把原始 `full_scan.jsonl` 与 `se_monographs.json` 整理成 **8 列 Excel 表格**和 **Markdown 清单**，可安装 Python 依赖 `pip install openpyxl` 后按该脚本中的目录配置运行 `python3 scripts/build_links8.py`。
+
+---
+
+## 6. 相对路径构建与双模式运行原理
+
+很多新手部署到 **GitHub Pages**（地址常为 `https://你的名字.github.io/仓库名/`）或者 **虚拟主机子目录** 时，常常遇到“首页白屏、CSS 加载失败、图片/JSON 404”的坑。原因在于默认打包生成的路径是绝对根路径 `/assets/xxx.js`，浏览器会去域名根目录寻找，从而找不到文件。
+
+**本项目已从底层彻底解决此问题：**
+1. `vite.config.ts` 中已配置 **`base: './'`**，打包出的 `dist/index.html` 中所有 JS/CSS 引用均为 `./assets/...` 相对路径；
+2. 首页图片路径统一使用 **`./src/assets/images/...`** 相对路径，且打包钩子会自动把 `src/assets` 复制到 `dist/src/assets`，同时自动写入 **`.nojekyll`** 空文件；
+3. `public/data/pharma-resources.json` 在打包时会自动进入 `dist/data/pharma-resources.json`，前端静态模式通过相对路径 **`./data/pharma-resources.json`** 直接加载 25,998 条资源，放到任何子目录下都能零配置正常检索；
+4. `src/services/api.ts` 中请求接口统一转换为 `./api/...` 相对路径，并在纯静态托管环境自动降级为内置数据 + `localStorage` 增量补丁（既不触发 5MB 存储爆仓，又能保存你在本地预览时的修改）。
+
+---
+
+## 7. 多平台保姆级部署教程
+
+### 7.1 GitHub Actions 自动工作流（月末 00:00:00 定时唤醒 + 可手动启停 + 推 `gh-pages` 分支部署）
+
+项目已内置一体化工作流文件 **`.github/workflows/deploy.yml`**，包含三大核心能力：
+
+1. **阶段 1 (`incremental-data-sync`) — 月末（28–31 日）凌晨 00:00:00 自动唤醒执行 `scripts`**：
+   - 使用 Cron 定时器 **`0 0 28-31 * *`**：每月 28、29、30、31 日凌晨 `00:00:00 (UTC)` 唤醒（如需按北京时间 UTC+8 凌晨 `00:00:00` 运行，可将 YAML 中该行改为 `0 16 28-31 * *`）；
+   - 通过日期判断 `[ "$(date -u -d '+1 day' '+%d')" = "01" ]`，精准识别**当月最后一天**（平年 2 月 28 日、闰年 2 月 29 日、小月 30 日、大月 31 日），只在真正的月末最后一天自动运行 `scripts/incremental-update.mjs` 与校验 `scripts/build_links8.py`，其余几天自动跳过；
+   - 若拉取到新资源，会**先复制原文件并加日期后缀**生成 `data/pharma-resources_YYYY-MM-DD.json` 同步推回 `main` 分支（原文件绝不覆盖），再自动流转到下一阶段重新打包发布上线。
+2. **阶段 2 (`build-and-push-gh-pages`) — 相对路径打包并推送 `gh-pages` 分支**：
+   - 拉取最新 `main` 分支源码 → 安装依赖 → `npm run build`（相对路径 `./` 打包，自动带入 `dist/data/pharma-resources.json` 与 `.nojekyll`）→ 强制推送产物到 **`gh-pages`** 分支。
+3. **阶段 3 (`deploy-gh-pages`) — 检出 `gh-pages` 分支正式部署 Pages**：
+   - 检出 **`gh-pages`** 分支产物 → 上传 Pages Artifact → 部署发布到 GitHub Pages。
+
+#### 如何首次配置、自动/手动启动与随时停止？
+1. **开启仓库写入权限**：打开 GitHub 仓库 → **Settings → Actions → General → Workflow permissions**，勾选 **`Read and write permissions`** 后点击 **Save**（否则工作流无法推送 `gh-pages` 或自动提交月末日期快照）。
+2. **设置 Pages 发布源**：左侧进入 **Settings → Pages** → **Build and deployment / Source** 下拉选择 **`GitHub Actions`**。
+3. **配置数据源变量（可选，用于月末自动增量更新）**：进入 **Settings → Secrets and variables → Actions → Variables**，新建变量 **`UPSTREAM_SITE_URL`** 填入数据源地址。
+4. **手动启动（随时按需执行）**：打开仓库顶部 **Actions** → 选中工作流 → 点击右侧 **`Run workflow`**，在下拉选项中选择模式即可立即手动运行：
+   - `sync-and-deploy`：立即执行增量脚本 + 打包推送并部署 `gh-pages`
+   - `sync-only`：仅运行 `scripts` 生成带日期的新数据快照，暂不重新部署网页
+   - `deploy-only`：跳过同步脚本，直接打包部署最新代码到 `gh-pages`
+   - `dry-run`：仅模拟检测是否有新增条目，不复制也不写入任何文件
+5. **如何自动或手动停止 / 暂停工作流？**
+   - **运行中立即中止**：在 Actions 任务详情页右上角点击 **`Cancel workflow`**，即可立刻停止当前运行；
+   - **一键暂停自动触发（推荐）**：在仓库 **Variables** 新建或修改变量 **`WORKFLOW_PAUSED`** = `true`，无需改代码即可让定时器与自动构建全部安全跳过（改为 `false` 即恢复）；
+   - **彻底关闭定时器**：在 Actions 左侧点击工作流右上角 `...` → 选择 **`Disable workflow`**，即可完全停用定时任务与触发器（需要时点 `Enable workflow` 恢复）。
+
+---
+
+### 7.2 Cloudflare Pages 部署
+
+Cloudflare Pages 全球 CDN 访问速度快且免费额度极高（单文件上限 25 MiB，本项目静态资源 JSON 约 **9.1 MB**，完全合规且加载迅速），提供两种部署方式：
+
+#### 方式 A：绑定 GitHub 仓库自动构建（推荐）
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → 左侧菜单进入 **Workers & Pages** → 点击 **Create** → 选择 **Pages** → **Connect to Git**。
+2. 授权并选择你的 GitHub 仓库。
+3. 填写构建设置（Build settings）：
+   - **Production branch**：`main`
+   - **Framework preset**：`Vite`（或 `None`）
+   - **Build command**：`npm run build`
+   - **Build output directory**：`dist`
+   - **Environment variables**：无需额外填写（可选加 `NODE_VERSION` = `22`）
+4. 点击 **Save and Deploy**，约 1 分钟后即可通过 `*.pages.dev` 域名访问（支持绑定自己的域名并自动签发 SSL 证书）。
+
+#### 方式 B：本地打包后直接网页上传 `dist/`
+1. 在本地运行：
+   ```bash
+   npm install
+   npm run build
+   ```
+2. 在 Cloudflare Pages 选择 **Upload assets**，直接把生成的整个 **`dist`** 文件夹拖入上传即可上线！
+
+---
+
+### 7.3 Vercel 部署
+
+项目根目录已内置 `vercel.json`，Vercel 会自动识别构建配置：
+
+1. 打开 [Vercel](https://vercel.com/) 并使用 GitHub 账号登录。
+2. 点击 **Add New...** → **Project** → 导入本项目 GitHub 仓库。
+3. 核对默认参数（已被 `vercel.json` 自动接管）：
+   - **Framework Preset**：`Vite`
+   - **Build Command**：`npm run build`
+   - **Output Directory**：`dist`
+4. 点击 **Deploy** 等待构建完成即可获得线上访问域名。
+
+> 命令行部署方式（适合本地一键发布）：
+> ```bash
+> npm i -g vercel
+> npm run build
+> vercel --prod
+> ```
+
+---
+
+### 7.4 Netlify 部署
+
+项目根目录已内置 `netlify.toml`，支持 Git 自动构建与拖拽上传两种方式：
+
+#### 方式 A：连接 Git 自动部署
+1. 登录 [Netlify](https://app.netlify.com/) → 点击 **Add new site** → **Import an existing project**。
+2. 选择 GitHub 并关联你的仓库。
+3. 确认构建配置（`netlify.toml` 会自动填入）：
+   - **Build command**：`npm run build`
+   - **Publish directory**：`dist`
+4. 点击 **Deploy site**。
+
+#### 方式 B：极简拖拽部署（无需连接 Git）
+1. 本地执行 `npm run build` 得到 `dist` 文件夹。
+2. 打开 [Netlify Drop](https://app.netlify.com/drop)，把 `dist` 文件夹直接拖进浏览器虚线框内，30 秒即刻生成公网网址！
+
+---
+
+### 7.5 独立云服务器 / VPS 全栈部署（推荐生产环境）
+
+如果你希望**开启完整 Node.js 后端、让所有用户的数据真实保存在服务器硬盘上、使用正式管理员密码登录并执行定时增量更新**，请部署在腾讯云、阿里云、AWS、DigitalOcean 或任意 Linux VPS 上。
+
+#### 1. 安装 Node.js 22 与进程守护工具 PM2
+以 Ubuntu / Debian 为例：
+```bash
+# 安装 Node.js 22
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt-get install -y nodejs
+
+# 验证版本
+node -v
+
+# 全局安装 PM2（保证服务器重启或程序异常退出后自动拉起）
+sudo npm install -g pm2
+```
+
+#### 2. 上传源码、构建并配置环境变量
+```bash
+# 假设项目放在 /var/www/pharma-wiki
+cd /var/www/pharma-wiki
+
+# 安装依赖
+npm install
+
+# 打包前端静态资源到 dist/
+npm run build
+
+# 配置生产环境变量
+cp .env.example .env
+nano .env
+```
+在 `.env` 中写入生产配置：
+```env
+NODE_ENV=production
+ADMIN_PASSCODE=请设置一个高强度管理员密码
+SESSION_SECRET=请设置一段至少32位的随机复杂字符串
+# 如需定时增量拉取上游更新，可在此填写数据源地址
+UPSTREAM_SITE_URL=
+```
+
+#### 3. 使用 PM2 启动全栈服务
+> **注意**：为了兼容所有 Node 20/22 小版本，推荐生产环境直接用安装好的 `tsx` 启动 `server.ts`：
+```bash
+NODE_ENV=production pm2 start ./node_modules/.bin/tsx --name "pharma-wiki" -- server.ts
+pm2 save
+pm2 startup
+```
+此时后端与前端已在服务器 `3000` 端口运行，可先用 `curl http://127.0.0.1:3000/api/health` 测试是否返回 `{"status":"ok"}`。
+
+#### 4. 配置 Nginx 反向代理与免费 HTTPS 证书
+安装 Nginx：
+```bash
+sudo apt-get install -y nginx
+```
+创建站点配置 `/etc/nginx/sites-available/pharma-wiki`：
+```nginx
+server {
+    listen 80;
+    server_name 你的域名.com;
+
+    # 可选：开启 Gzip 压缩大幅加速资源库与 JS 传输
+    gzip on;
+    gzip_types text/plain application/json application/javascript text/css;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+启用站点并申请 Let's Encrypt HTTPS 证书：
+```bash
+sudo ln -s /etc/nginx/sites-available/pharma-wiki /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+
+# 一键开启 HTTPS（Certbot）
+sudo apt-get install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d 你的域名.com
+```
+> 别忘了在云厂商安全组控制台放行 **80** 和 **443** 端口！
+
+---
+
+### 7.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）
+
+传统的 PHP/HTML 虚拟主机通常不支持长驻 Node.js 进程，此时可使用本项目的**纯静态相对路径打包模式**上传运行：
+
+1. 在本地电脑运行打包命令：
+   ```bash
+   npm install
+   npm run build
+   ```
+2. 打开生成的 **`dist/`** 文件夹，里面包含 `index.html`、`assets/`、`data/pharma-resources.json`、`src/assets/images/`、`.nojekyll`。
+3. 通过 FTP（如 FileZilla）或虚拟主机文件管理器，把 **`dist/` 文件夹里面的全部内容** 上传到网站根目录（例如 `public_html/`、`htdocs/` 或 `/www/wwwroot/你的域名/`）。
+   > ⚠️ **注意**：上传的是 `dist/` **里面的内容**（保证 `index.html` 直接位于网站根目录或指定子目录下），不要把源码 `src/` 或 `node_modules/` 传上去！
+4. **宝塔面板 / Nginx 伪静态配置**（确保刷新不报错）：
+   ```nginx
+   location / {
+     try_files $uri $uri/ /index.html;
+   }
+   ```
+5. **Apache 虚拟主机（cPanel）`.htaccess` 配置**：在上传目录新建 `.htaccess` 文件写入：
+   ```apache
+   <IfModule mod_rewrite.c>
+     RewriteEngine On
+     RewriteBase /
+     RewriteRule ^index\.html$ - [L]
+     RewriteCond %{REQUEST_FILENAME} !-f
+     RewriteCond %{REQUEST_FILENAME} !-d
+     RewriteRule . /index.html [L]
+   </IfModule>
+   ```
+
+---
+
+## 8. 移动端与多设备适配特性
+
+本项目已针对手机（`360px`–`430px`）、平板（`768px`–`1024px`）与桌面宽屏（`1280px`–`1440px+`）进行专门适配优化：
+- **导航栏跨端自适应**：移动端顶部吸顶导航高度仅 `56px`（不遮挡正文），点击汉堡按钮展开大触控抽屉；在 `768px` 平板端智能收窄链接间距，防止 6 个菜单项挤压换行；全部按钮触控热区均达到 **`44px × 44px`** 以上。
+- **全库 2.6 万文献移动阅览优化**：超长化学名称与英文文件标题采用 `overflow-wrap: anywhere` 自动换行不撑破手机屏幕；操作按钮（「在线预览」「复制链接」「打开/下载」）与翻页条在手机端自动铺满对齐方便拇指点击；PDF 预览弹窗采用动态视口高度 `90dvh` 兼容手机浏览器地址栏收起/展开。
+- **主从列表智能定位**：在手机端浏览「药典检索」与「知识库」时，点击任意专论或 SOP 条目会自动平滑滚动至详情区域；筛选标签栏支持横向顺滑手势滚动。
+- **16 项计算器移动端专用选择器**：手机端顶部提供原生的分组下拉切换器，一键切换任意计算工具，宽表格均包裹 `overflow-x-auto` 横向滚动容器。
+- **3D 仿真视口多端触控适配**：三维实验画布显式开启 `touch-action: none` 与 `OrbitControls` 单指拖拽旋转 / 双指捏合缩放；底部参数调节控制栏支持一键折叠，保证手机横竖屏下设备主体不被 HUD 遮挡，并自带 WebGL 不可用时的平滑降级卡片。
+- **后台移动端标签导航**：手机访问管理后台时，左侧边栏自动变为顶部横向滑动导航条，全库资源管理表支持平滑横向滑动。
+- **iOS 防自动放大**：`src/index.css` 对移动端 `< 640px` 的表单控件统一限制字号下限为 `16px`，彻底消除 iPhone Safari 点击搜索框时画面突然自动放大的问题。
+
+---
+
+## 9. 编程与部署常见踩坑与排错指南
+
+1. **坑 1：部署到 GitHub Pages（如 `xxx.github.io/my-repo/`）后打开白屏，控制台报 JS/CSS/图片/JSON 404**
+   - **原因**：打包配置未启用相对路径，资源请求去了域名根目录 `/` 而非 `/my-repo/`。
+   - **解决**：确保 `vite.config.ts` 中有 `base: './'`，且图片和静态数据路径用 `./src/...`、`./data/...` 而不是绝对斜杠 `/`。本项目已全部修好。
+
+2. **坑 2：GitHub Actions 工作流运行到“推送 `gh-pages` 分支”这一步报 `Permission denied / 403`**
+   - **原因**：GitHub 新建仓库默认只给了 Actions 只读权限。
+   - **解决**：进入仓库 **Settings → Actions → General → Workflow permissions**，选中 **`Read and write permissions`** 并保存后重新运行工作流。
+
+3. **坑 3：仓库里有 `bun.lock` 但 GitHub Actions 报错找不到 `package-lock.json` 导致 `npm ci` 失败**
+   - **原因**：如果本地用 Bun 安装依赖没有提交 `package-lock.json`，CI 直接跑 `npm ci` 会报错退出。
+   - **解决**：项目内置的 `.github/workflows/deploy.yml` 已做了自动判断：`if [ -f package-lock.json ]; then npm ci; else npm install; fi`，兼容无锁文件直接运行。
+
+4. **坑 4：标准 Cron 不支持写 `L` 表示“每月最后一天”，直接写 `28-31` 会导致月末连续跑 4 天**
+   - **原因**：GitHub Actions 仅支持标准 5 段式 UTC Cron，若只配 `0 0 28-31 * *` 而不做日期判定，每月 28、29、30、31 日都会各执行一次。
+   - **解决**：`.github/workflows/deploy.yml` 先在 `28-31` 日每天 `00:00:00` 唤醒，再通过 `date -u -d '+1 day' '+%d'` 判断明天是不是 `01` 号，确保每月真正只有最后一天执行一次增量更新，同时搭配 `--skip-if-unchanged` 避免无新数据时重复提交 9MB 副本。
+
+5. **坑 5：Vite 8 在 `middlewareMode` + `DISABLE_HMR=true` 环境下控制台报 `@vite/client` WebSocket 未捕获异常**
+   - **原因**：Vite 8.3 在服务端 `middlewareMode` 模式下生成 `/@vite/client` 时即使配置了 `hmr: false` 仍可能默认拼接 `24678` 端口并尝试建连 `WebSocket`，导致预览环境报错 `createWebSocketModuleRunnerTransport/connect`。
+   - **解决**：已在 `vite.config.ts` 增加 `disable-hmr-client-ws` 开发态插件与 `ws: false`，同时在 `server.ts` 显式绑定 `http.createServer(app)` 并在关闭 HMR 时传入 `ws: false`，从源码层彻底根治。
+
+6. **坑 6：如果把 25,998 条资源全部塞进浏览器 `localStorage` 会直接超出 5 MB 配额崩溃**
+   - **原因**：`pharma-resources.json` 文件体积约 9.1 MB，而绝大多数浏览器对单个域名的 `localStorage` 硬限制仅为 5 MB。
+   - **解决**：在纯静态模式下，`src/services/api.ts` 不缓存全量库到 `localStorage`，而是直接按需读取静态包 `./data/pharma-resources.json` 到**内存变量**中；只将你在静态后台预览时**新增/修改/删除的那几条轻量差异补丁（delta patch）**存入 `localStorage`（仅几 KB），既快又永不爆仓。
+
+7. **坑 7：为什么部署到 GitHub Pages / Cloudflare Pages 后，进后台点击按钮不需要密码，提示“纯静态托管模式”？**
+   - **原因**：GitHub Pages、Cloudflare Pages、Netlify、静态虚拟主机只托管 HTML/JS/CSS/JSON 静态文件，**没有运行 Node.js 后端进程 (`server.ts`)**。为了让页面仍可演示和检索 2.6 万文献，程序会自动切换为纯静态本地模式。
+   - **解决**：如果你需要多人在线实时同步、服务端密码登录与后台永久存盘，请参考 **7.5 节** 部署到支持 Node.js 的云服务器或容器平台（如阿里云/腾讯云/Railway/Fly.io）。
+
+8. **坑 8：增量更新或重新部署时怕误覆盖 `data/` 里的原始数据？**
+   - **原因**：直接覆盖写入或直接删除整个目录重建会导致历史版本或人工在后台录入的数据丢失。
+   - **解决**：
+     - 全站文献库增量同步请始终使用 **`npm run sync:data`**（`scripts/incremental-update.mjs`），它会先复制为带日期新文件 `data/pharma-resources_YYYY-MM-DD.json`，绝不改动原文件；
+     - 在服务器升级覆盖代码前，请先在后台 **「数据总览与备份」** 点击 **「导出全库 JSON 备份」**，并保留服务器上原有的 `data/` 目录不要覆盖。
+
+9. **坑 9：在服务器直接执行 `node server.ts` 报语法错误 `SyntaxError: Unexpected token` 或无法识别 `.ts`**
+   - **原因**：只有 Node.js v22.18+ / v23.6+ 默认支持直接运行 TypeScript 文件，旧版 Node 18/20 不认识 `.ts` 后缀。
+   - **解决**：推荐升级至 Node.js 22 最新版，或者使用项目已安装的 `tsx` 启动：`./node_modules/.bin/tsx server.ts`（或 `npm run dev`）。
+
+10. **坑 10：本地启动 `npm run dev` 报错 `EADDRINUSE: address already in use :::3000` 或手机端更新后还是旧页面**
+    - **端口占用解决**：Mac/Linux 可运行 `lsof -i :3000` 查出 PID 后 `kill -9 <PID>`；Windows 可运行 `netstat -ano | findstr :3000` 后在任务管理器结束对应进程。
+    - **缓存旧页面解决**：Vite 打包的 JS/CSS 文件名自带内容哈希，只要在 Cloudflare / Nginx 配置中对 `index.html` 与 `data/pharma-resources.json` 设置 `Cache-Control: no-cache`（每次部署先校验），或手机端强制刷新即可立即加载最新版。
+
+11. **坑 11：React 19 集成三维场景时遇到包冲突、外部 `.glb` 404 或无独显环境下页面卡死**
+    - **React 19 依赖冲突**：部分旧版 `@react-three/fiber` 声明仅兼容 React 18，在 React 19 下会报错；本项目直接使用原生 **`three`** + `OrbitControls` 挂载在独立 `ref` 容器中，完全兼容 React 19。
+    - **外部模型与 HDRI 404 坑**：若三维组件依赖外部 `.glb`/`.hdr` 文件，部署到 GitHub Pages 子目录极其容易路径丢失且加载缓慢；本项目在 `src/simulations/` 中采用 `RoomEnvironment` 程序化光照与纯代码 PBR 几何建造全部 7 台仪器，**零外部网络文件请求**。
+    - **软件渲染卡死浏览器**：在云服务器 headless 或老旧核显设备（如 `SwiftShader` / `llvmpipe`）下满帧跑 `requestAnimationFrame` 会占满主线程；`src/simulations/threeHelpers.ts` 自动探测渲染器并在软件渲染模式下切换为 `afterDraw` 同步栅栏节流，确保操作丝滑不卡顿。

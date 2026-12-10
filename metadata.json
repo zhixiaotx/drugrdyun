@@ -1,0 +1,6 @@
+{
+  "name": "药研智库 - 全球药典与制药工程数字知识平台",
+  "description": "面向制药行业从业者、研发质量人员及药学研究者的专业中文知识枢纽，集成全球八大药典检索引擎、16项制药工程与质控计算工具、GMP/QA/QC/微生物/验证SOP知识库及全功能后台管理系统。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

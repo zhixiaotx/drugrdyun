@@ -1,0 +1,216 @@
+name: 月末定时增量同步 scripts 与相对路径打包部署 gh-pages
+
+on:
+  # 1. 自动定时器：每个月月末（28–31 日）凌晨 00:00:00 (UTC) 唤醒检查，仅在当月最后一天执行 scripts
+  #    （若需按北京时间 UTC+8 凌晨 00:00:00 执行，可将该表达式调整为 "0 16 28-31 * *"）
+  schedule:
+    - cron: "0 0 28-31 * *"
+
+  # 2. 代码推送主分支时自动执行打包与部署
+  push:
+    branches:
+      - main
+
+  # 3. 手动启动与开关控制：可在 GitHub Actions 页面随时手动启动、传参调试或点击 Cancel/Disable 停止
+  workflow_dispatch:
+    inputs:
+      action_mode:
+        description: "执行模式选择（手动启动或仅运行某阶段）"
+        required: true
+        default: "sync-and-deploy"
+        type: choice
+        options:
+          - sync-and-deploy
+          - sync-only
+          - deploy-only
+          - dry-run
+      source_url:
+        description: "可选：临时指定上游数据源地址（留空则读取仓库 Variables 中的 UPSTREAM_SITE_URL）"
+        required: false
+        default: ""
+        type: string
+      target_date:
+        description: "可选：手动指定快照日期后缀 (YYYY-MM-DD)，留空默认当天"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+# 防止同时并行写入 data/ 或 gh-pages 导致冲突；运行中可在 GitHub UI 随时点击 Cancel workflow 手动停止
+concurrency:
+  group: "pharma-sync-and-deploy"
+  cancel-in-progress: false
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 阶段 1：月末 00:00:00 自动唤醒执行 scripts 非覆盖式日期增量同步
+  # （可通过仓库 Variable: WORKFLOW_PAUSED=true 一键暂停自动任务）
+  # ---------------------------------------------------------------------------
+  incremental-data-sync:
+    if: >-
+      vars.WORKFLOW_PAUSED != 'true' &&
+      (
+        github.event_name == 'schedule' ||
+        (github.event_name == 'workflow_dispatch' && inputs.action_mode != 'deploy-only')
+      )
+    runs-on: ubuntu-latest
+    outputs:
+      data_updated: ${{ steps.sync_scripts.outputs.data_updated }}
+      should_deploy: ${{ steps.gate.outputs.should_deploy }}
+    steps:
+      - name: 校验定时器月末日期与启停开关
+        id: gate
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            TOMORROW_DAY=$(date -u -d "+1 day" "+%d")
+            echo "UTC 当前时间: $(date -u '+%Y-%m-%d %H:%M:%S'), 明日日期号: $TOMORROW_DAY"
+            if [ "$TOMORROW_DAY" != "01" ]; then
+              echo "今日不是本月末最后一天（本月尚未结束），本次定时唤醒跳过 scripts 执行。"
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && { [ "${{ inputs.action_mode }}" = "sync-only" ] || [ "${{ inputs.action_mode }}" = "dry-run" ]; }; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 拉取主分支代码仓库
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 配置 Node.js 22 与 Python 3 环境
+        if: steps.gate.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 校验 scripts/build_links8.py 语法健康状态
+        if: steps.gate.outputs.should_run == 'true'
+        run: |
+          if [ -f scripts/build_links8.py ]; then
+            python3 -m py_compile scripts/build_links8.py
+            echo "scripts/build_links8.py 语法校验通过"
+          fi
+
+      - name: 执行 scripts/incremental-update.mjs（先复制原文件加日期再增量更新）
+        id: sync_scripts
+        if: steps.gate.outputs.should_run == 'true'
+        env:
+          UPSTREAM_SITE_URL: ${{ inputs.source_url || vars.UPSTREAM_SITE_URL }}
+        run: |
+          EXTRA_ARGS=""
+          if [ -n "${{ inputs.target_date }}" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --date ${{ inputs.target_date }}"
+          fi
+          if [ "${{ inputs.action_mode }}" = "dry-run" ]; then
+            EXTRA_ARGS="$EXTRA_ARGS --dry-run"
+          else
+            EXTRA_ARGS="$EXTRA_ARGS --skip-if-unchanged"
+          fi
+
+          node scripts/incremental-update.mjs $EXTRA_ARGS
+
+          if [ -n "$(git status --porcelain data/ public/data/)" ]; then
+            echo "data_updated=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "data_updated=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 提交保留源文件的新日期数据快照至 main 分支
+        if: steps.gate.outputs.should_run == 'true' && steps.sync_scripts.outputs.data_updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ public/data/
+          git commit -m "chore(data): 末日定时增量更新资源库 $(date -u '+%Y-%m-%d') [skip ci]"
+          git push origin main
+
+  # ---------------------------------------------------------------------------
+  # 阶段 2：先以相对路径 (base: './') 打包 dist 并推送到 gh-pages 分支
+  # ---------------------------------------------------------------------------
+  build-and-push-gh-pages:
+    needs: incremental-data-sync
+    if: >-
+      always() &&
+      vars.WORKFLOW_PAUSED != 'true' &&
+      (
+        github.event_name == 'push' ||
+        (
+          needs.incremental-data-sync.result == 'success' &&
+          needs.incremental-data-sync.outputs.should_deploy == 'true'
+        ) ||
+        (github.event_name == 'workflow_dispatch' && inputs.action_mode == 'deploy-only')
+      )
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取最新主分支源码（含已更新的日期数据）
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: 配置 Node.js 22 环境
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装项目依赖
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: 构建纯静态产物（使用相对路径 ./）
+        run: npm run build
+
+      - name: 确保静态产物包含 .nojekyll 与数据副本
+        run: |
+          touch dist/.nojekyll
+          ls -lh dist/ dist/data/
+
+      - name: 推送构建产物到 gh-pages 分支
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "chore(deploy): build dist and push to gh-pages (${{ github.sha }})"
+
+  # ---------------------------------------------------------------------------
+  # 阶段 3：检出 gh-pages 分支并正式发布到 GitHub Pages
+  # ---------------------------------------------------------------------------
+  deploy-gh-pages:
+    needs: build-and-push-gh-pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 检出 gh-pages 分支产物
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+
+      - name: 配置 GitHub Pages 环境
+        uses: actions/configure-pages@v5
+
+      - name: 上传 gh-pages 静态产物包
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "."
+
+      - name: 部署 gh-pages 分支到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
