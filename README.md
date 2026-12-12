@@ -14,15 +14,16 @@
 6. [非覆盖式日期增量数据更新指南（保留源文件）](#6-非覆盖式日期增量数据更新指南保留源文件)
 7. [相对路径构建与双模式运行原理](#7-相对路径构建与双模式运行原理)
 8. [多平台保姆级部署教程](#8-多平台保姆级部署教程)
-   - [8.1 GitHub Actions 自动工作流（先打包推 gh-pages 分支，再部署）](#81-github-actions-自动工作流先打包推-gh-pages-分支再部署)
+   - [8.1 GitHub Actions 自动工作流（月末 00:00:00 定时唤醒 + 可手动启停 + 推 `gh-pages` 分支部署）](#81-github-actions-自动工作流月末-000000-定时唤醒--可手动启停--推-gh-pages-分支部署)
    - [8.2 Cloudflare Pages 部署](#82-cloudflare-pages-部署)
    - [8.3 Vercel 部署](#83-vercel-部署)
    - [8.4 Netlify 部署](#84-netlify-部署)
    - [8.5 独立云服务器 / VPS 全栈部署（推荐生产环境）](#85-独立云服务器--vps-全栈部署推荐生产环境)
    - [8.6 传统虚拟主机部署（宝塔面板 / cPanel / FTP）](#86-传统虚拟主机部署宝塔面板--cpanel--ftp)
    - [8.7 Windows(64/32位) · macOS · Linux 桌面端与 Android `.apk` 全平台打包教程](#87-windows6432位--macos--linux-桌面端与-android-apk-全平台打包教程)
-9. [移动端（APK）与桌面端适配特性](#9-移动端apk与桌面端适配特性)
+9. [移动端（APK）与多设备桌面端适配特性](#9-移动端apk与多设备桌面端适配特性)
 10. [编程与部署常见踩坑与排错指南](#10-编程与部署常见踩坑与排错指南)
+11. [开源许可协议（Apache-2.0）](#11-开源许可协议apache-20)
 
 ---
 
@@ -150,6 +151,8 @@
 ├── .npmrc                           # npm 解析策略文件（启用 legacy-peer-deps=true 防止 CI/Cloudflare 遇可选同级依赖报错）
 ├── bun.lock                         # 若本地使用 Bun 安装依赖生成的锁文件
 ├── Dockerfile                       # 全栈 Web 服务端 Docker 容器打包文件（自动发布至仓库右侧 GitHub Packages / ghcr.io）
+├── LICENSE                          # 开源许可协议文件（Apache License 2.0，明确使用、分发、版权声明与免责边界）
+├── README.md                        # 本保姆级使用手册（功能全景、全文件逐一讲解、环境变量、多平台部署与常见踩坑指南）
 ├── index.html                       # 网页 HTML 骨架：引入相对路径 ./favicon.ico 与 ./logo.png、设置中文语言声明、SEO 描述与 Google 字体引用
 ├── metadata.json                    # 平台应用元信息描述文件（名称与能力声明）
 ├── netlify.toml                     # Netlify 平台自动部署配置文件（指定发布目录为 dist 并开启单页路由重写）
@@ -798,4 +801,17 @@ npm run build:apk
       - 在 `src/App.tsx` 与 `src/index.css` 中启用 **`min-h-dvh`** + **`.pb-mobile-dock`**（`calc(5.5rem + env(safe-area-inset-bottom, 0px))`）与移动端 **`scroll-padding-bottom`**，保证任何手机滚到底部都有约 `30px` 以上纯净安全留白；
       - 使用 `overflow-x: clip` 替代会破坏吸顶定位的 `overflow-x: hidden`；
       - 在 `mobile/scripts/prepare-android.mjs` 自动为 API 35+ 生成 `values-v35/styles.xml` 声明 `windowOptOutEdgeToEdgeEnforcement=true`，防止 Android 15 系统栏与 App 底部菜单重叠。
+
+---
+
+## 11. 开源许可协议（Apache-2.0）
+
+本项目根目录已配置标准 **`Apache License 2.0`**（见 [`LICENSE`](./LICENSE) 文件），并与 `package.json`、`desktop/package.json`、`mobile/package.json` 及源码 `SPDX-License-Identifier: Apache-2.0` 保持一致：
+- **允许范围**：任何个人或机构均可免费使用、修改与分发本软件（含二次开发或内部部署）。
+- **必须遵守的条件**：
+  1. **保留版权与协议声明**：分发源码或衍生版本时必须附带原 `LICENSE` 文件及原作者版权声明，修改过的文件需注明变更说明；
+  2. **禁止滥用商标与品牌**：Apache-2.0 **不授予** 使用原作者名称、商标或“药研智库”品牌标识为其商业产品背书的权利（第 6 条）；
+  3. **免责与专利保护**：软件按“现状（AS IS）”提供，不承担任何明示或默示担保责任；若发生专利诉讼，授权自动终止。
+- **合规提醒**：若您希望彻底禁止第三方直接拿源码做商业售卖（非传统 OSI 开源协议），可将 `LICENSE` 替换为限制商用的协议（如 `BUSL-1.1` 或自定义非商业声明）。
+
 
