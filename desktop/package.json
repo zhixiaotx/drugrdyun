@@ -4,7 +4,7 @@
   "description": "药研智库 — 全球药典与制药工程数字知识平台（Windows 64/32位、macOS、Linux 桌面端）",
   "homepage": "https://pharmaresearch.org",
   "author": "药研智库开放科学平台 <support@pharmaresearch.org>",
-  "license": "Apache-2.0",
+  "license": "CC-BY-NC-SA-4.0",
   "desktopName": "yaoyanzhiku.desktop",
   "main": "main.cjs",
   "private": true,

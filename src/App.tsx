@@ -1,6 +1,6 @@
 /**
  * @license
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: CC-BY-NC-SA-4.0
  */
 
 import { useCallback, useEffect, useState } from 'react';
